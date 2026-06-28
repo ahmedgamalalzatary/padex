@@ -1,26 +1,181 @@
 @import "tailwindcss";
 
+/* ----------------------------------------------------------------
+   PadeX Club — Design Tokens
+   Brand: deep navy + turf green + white, on a warm ivory canvas.
+   Aesthetic: editorial members-club luxury.
+------------------------------------------------------------------ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f4f2ea; /* warm ivory page */
+  --canvas-2: #ece8dc; /* sand panel */
+  --paper: #faf9f4; /* card surface */
+  --ink: #0c1a33; /* deep navy ink (text) */
+  --ink-soft: #41506b; /* muted navy text */
+  --navy: #0a1f44; /* brand navy */
+  --navy-deep: #061026; /* darkest navy */
+  --turf: #2c8a3d; /* deep court green */
+  --turf-bright: #57c23a; /* vivid turf accent */
+  --line: rgba(12, 26, 51, 0.14); /* hairlines */
+  --line-strong: rgba(12, 26, 51, 0.28);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-canvas-2: var(--canvas-2);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-turf: var(--turf);
+  --color-turf-bright: var(--turf-bright);
+  --color-line: var(--line);
+
+  --font-display: var(--font-fraunces);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --breakpoint-xs: 30rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--line);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv01";
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--turf-bright);
+  color: var(--navy-deep);
+}
+
+/* Display headings ------------------------------------------------ */
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+/* Eyebrow label --------------------------------------------------- */
+.eyebrow {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+/* Fluid display type --------------------------------------------- */
+.display-xl {
+  font-size: clamp(2.75rem, 8vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.display-lg {
+  font-size: clamp(2.25rem, 5.5vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.display-md {
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+/* ----------------------------------------------------------------
+   Texture & atmosphere
+------------------------------------------------------------------ */
+
+/* Subtle film grain overlay (whole page) */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Court-line motif — thin painted lines used as decoration */
+.court-grid {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Section hairline divider */
+.hairline {
+  height: 1px;
+  background: var(--line);
+}
+
+/* Animated underline for links */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.4s var(--ease-out-expo);
+}
+.link-underline:hover {
+  background-size: 100% 1px;
+}
+
+/* Draw-in court line (used with whileInView) */
+.draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  pathLength: 1;
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Form inputs */
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input::placeholder {
+  color: color-mix(in srgb, var(--ink-soft) 60%, transparent);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--turf);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--turf) 18%, transparent);
+}
+
+/* Hide scrollbar for horizontal rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

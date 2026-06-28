@@ -1,65 +1,289 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Hero } from "@/components/home/hero";
+import { Marquee } from "@/components/marquee";
+import { CourtCard } from "@/components/court-card";
+import { CourtLineDivider } from "@/components/court-lines";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion-primitives";
+import { Section, Eyebrow, Button, ArrowIcon, Pill } from "@/components/ui";
+import { COURTS, FEATURES, PROGRAMS, MEMBERSHIPS, LOUNGE } from "@/lib/data";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <Hero />
+
+      {/* Marquee band */}
+      <div className="border-y border-line bg-navy py-6 text-canvas">
+        <Marquee items={["Padel", "Football", "Coaching", "Leagues", "Community"]} />
+      </div>
+
+      {/* Intro statement */}
+      <Section className="py-24 lg:py-36">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-3">
+            <Reveal>
+              <Eyebrow>The club</Eyebrow>
+            </Reveal>
+          </div>
+          <div className="lg:col-span-9">
+            <Reveal delay={0.1}>
+              <p className="font-display text-2xl font-light leading-[1.3] tracking-tight sm:text-4xl lg:text-[2.75rem]">
+                PadeX is El Sheikh Zayed&apos;s newest sports community — a place
+                built around the <span className="italic text-turf">click of the ball</span>,
+                the floodlit night, and the people you&apos;ll keep coming back to
+                play with.
+              </p>
+            </Reveal>
+            <Reveal delay={0.2}>
+              <div className="mt-10 flex flex-wrap items-center gap-6">
+                <Button href="/about" variant="outline">
+                  Our story <ArrowIcon />
+                </Button>
+                <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
+                  Two padel courts, one football field, a coaching academy, leagues,
+                  and a clubhouse café — all under one roof.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+
+        <CourtLineDivider className="mt-24" />
+      </Section>
+
+      {/* Courts */}
+      <Section className="py-12 lg:py-20">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div>
+            <Reveal>
+              <Eyebrow>Three ways to play</Eyebrow>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <h2 className="font-display mt-4 display-md max-w-xl">
+                Courts engineered for the love of the game.
+              </h2>
+            </Reveal>
+          </div>
+          <Reveal delay={0.1}>
+            <Button href="/courts" variant="ghost">
+              All courts <ArrowIcon />
+            </Button>
+          </Reveal>
+        </div>
+
+        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {COURTS.map((court, i) => (
+            <CourtCard key={court.id} court={court} index={i} />
+          ))}
+        </div>
+      </Section>
+
+      {/* Why PadeX — features */}
+      <section className="relative mt-12 overflow-hidden bg-navy py-24 text-canvas lg:py-32">
+        <div className="court-grid absolute inset-0 opacity-[0.06]" aria-hidden />
+        <div
+          className="pointer-events-none absolute -left-32 top-1/3 size-96 rounded-full bg-turf/20 blur-[130px]"
+          aria-hidden
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <Section>
+          <div className="max-w-2xl">
+            <Reveal>
+              <Eyebrow className="text-turf-bright">Why PadeX</Eyebrow>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <h2 className="font-display mt-4 display-md">
+                A serious club that never takes itself too seriously.
+              </h2>
+            </Reveal>
+          </div>
+
+          <Stagger className="mt-16 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((f) => (
+              <StaggerItem
+                key={f.title}
+                className="group bg-navy p-8 transition-colors duration-500 hover:bg-navy-deep"
+              >
+                <div className="flex items-baseline gap-1">
+                  <span className="font-display text-5xl text-turf-bright">{f.metric}</span>
+                  <span className="text-sm text-white/50">{f.unit}</span>
+                </div>
+                <h3 className="font-display mt-6 text-xl">{f.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/60">{f.body}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Section>
+      </section>
+
+      {/* Academy + leagues teaser */}
+      <Section className="py-24 lg:py-32">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <Reveal>
+            <div className="relative">
+              <div className="overflow-hidden rounded-3xl">
+                <Image
+                  src={PROGRAMS[0].image}
+                  alt="Padel coaching"
+                  width={900}
+                  height={1100}
+                  className="aspect-[4/5] w-full object-cover"
+                />
+              </div>
+              <div className="absolute -bottom-6 -right-4 max-w-[14rem] rounded-2xl border border-line bg-paper p-5 shadow-xl sm:-right-6">
+                <p className="font-display text-3xl text-turf">+1.2k</p>
+                <p className="mt-1 text-sm text-ink-soft">
+                  players in our leagues & socials this season.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+
+          <div>
+            <Reveal>
+              <Eyebrow>Academy & leagues</Eyebrow>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <h2 className="font-display mt-4 display-md">
+                Get better. Compete. Belong.
+              </h2>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <p className="mt-6 max-w-md leading-relaxed text-ink-soft">
+                From first-timers to the Night League ladder, there&apos;s always a
+                next level at PadeX. Certified coaches, structured clinics, and weekly
+                competition that keeps the club buzzing after dark.
+              </p>
+            </Reveal>
+
+            <Stagger className="mt-8 space-y-3">
+              {PROGRAMS.map((p) => (
+                <StaggerItem key={p.id}>
+                  <div className="flex items-center justify-between gap-4 border-b border-line py-4">
+                    <div>
+                      <h3 className="font-display text-lg">{p.name}</h3>
+                      <p className="text-sm text-ink-soft">{p.level}</p>
+                    </div>
+                    <span className="whitespace-nowrap text-sm font-medium text-turf">
+                      {p.price}
+                    </span>
+                  </div>
+                </StaggerItem>
+              ))}
+            </Stagger>
+
+            <Reveal delay={0.15}>
+              <div className="mt-8">
+                <Button href="/academy" variant="solid">
+                  Academy & leagues <ArrowIcon />
+                </Button>
+              </div>
+            </Reveal>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </Section>
+
+      {/* Lounge strip */}
+      <section className="relative overflow-hidden">
+        <div className="relative h-[60vh] min-h-[420px] w-full">
+          <Image
+            src={LOUNGE.image}
+            alt="The PadeX lounge"
+            fill
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-navy-deep/90 via-navy-deep/60 to-transparent" />
+          <Section className="relative flex h-full items-center">
+            <div className="max-w-lg text-canvas">
+              <Reveal>
+                <Eyebrow className="text-turf-bright">Off the court</Eyebrow>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <h2 className="font-display mt-4 display-md">{LOUNGE.title}</h2>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <p className="mt-5 leading-relaxed text-white/75">{LOUNGE.body}</p>
+              </Reveal>
+              <Reveal delay={0.15}>
+                <div className="mt-7 flex flex-wrap gap-2">
+                  {LOUNGE.items.map((i) => (
+                    <Pill key={i.name} tone="turf">
+                      {i.name}
+                    </Pill>
+                  ))}
+                </div>
+              </Reveal>
+            </div>
+          </Section>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Membership teaser */}
+      <Section className="py-24 lg:py-32">
+        <div className="flex flex-col items-center text-center">
+          <Reveal>
+            <Eyebrow>Membership</Eyebrow>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2 className="font-display mt-4 display-md max-w-2xl">
+              Play more, pay less, belong fully.
+            </h2>
+          </Reveal>
+        </div>
+
+        <div className="mt-14 grid gap-6 lg:grid-cols-3">
+          {MEMBERSHIPS.map((m, i) => (
+            <Reveal key={m.id} delay={i * 0.08}>
+              <div
+                className={`flex h-full flex-col rounded-3xl border p-8 ${
+                  m.featured
+                    ? "border-turf bg-navy text-canvas"
+                    : "border-line bg-paper"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-2xl">{m.name}</h3>
+                  {m.featured && <Pill tone="turf">Most popular</Pill>}
+                </div>
+                <p
+                  className={`mt-1 text-sm ${
+                    m.featured ? "text-white/60" : "text-ink-soft"
+                  }`}
+                >
+                  {m.tagline}
+                </p>
+                <div className="mt-6 flex items-baseline gap-1.5">
+                  <span className="font-display text-3xl">{m.price}</span>
+                  <span
+                    className={`text-sm ${m.featured ? "text-white/50" : "text-ink-soft"}`}
+                  >
+                    {m.cadence}
+                  </span>
+                </div>
+                <ul className="mt-6 flex-1 space-y-3 text-sm">
+                  {m.perks.slice(0, 4).map((perk) => (
+                    <li key={perk} className="flex gap-2.5">
+                      <span className="mt-1 size-1.5 shrink-0 rounded-full bg-turf" />
+                      <span className={m.featured ? "text-white/80" : "text-ink-soft"}>
+                        {perk}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/membership"
+                  className={`mt-8 inline-flex items-center gap-2 text-sm font-medium ${
+                    m.featured ? "text-turf-bright" : "text-navy hover:text-turf"
+                  }`}
+                >
+                  See plan <ArrowIcon />
+                </Link>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+    </>
   );
 }

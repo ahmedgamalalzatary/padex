@@ -1,0 +1,79 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "motion/react";
+import type { Court } from "@/lib/data";
+import { ArrowIcon } from "./ui";
+
+export function CourtCard({ court, index = 0 }: { court: Court; index?: number }) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: false, margin: "-60px" }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: index * 0.1 }}
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-paper"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden">
+        <Image
+          src={court.image}
+          alt={court.name}
+          fill
+          sizes="(max-width: 768px) 100vw, 33vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/70 via-transparent to-transparent" />
+        <span
+          className={`absolute left-4 top-4 rounded-full px-3 py-1 text-[0.7rem] font-medium uppercase tracking-wider backdrop-blur-md ${
+            court.sport === "padel"
+              ? "bg-turf/90 text-white"
+              : "bg-navy/90 text-white"
+          }`}
+        >
+          {court.sport}
+        </span>
+        <div className="absolute bottom-4 left-4">
+          <p className="text-xs uppercase tracking-[0.2em] text-white/70">
+            {court.tagline}
+          </p>
+          <h3 className="font-display text-2xl text-white">{court.name}</h3>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-sm leading-relaxed text-ink-soft">{court.description}</p>
+
+        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-5 text-sm">
+          <div>
+            <dt className="text-xs uppercase tracking-wider text-ink-soft/70">Surface</dt>
+            <dd className="mt-0.5 text-ink">{court.surface}</dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wider text-ink-soft/70">Players</dt>
+            <dd className="mt-0.5 text-ink">{court.capacity}</dd>
+          </div>
+        </dl>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {court.features.map((f) => (
+            <span
+              key={f}
+              className="rounded-full border border-line px-2.5 py-1 text-xs text-ink-soft"
+            >
+              {f}
+            </span>
+          ))}
+        </div>
+
+        <Link
+          href={`/book?court=${court.id}`}
+          className="group/btn mt-6 inline-flex items-center gap-2 text-sm font-medium text-navy transition-colors hover:text-turf"
+        >
+          Book {court.name}
+          <ArrowIcon className="group-hover/btn:translate-x-1" />
+        </Link>
+      </div>
+    </motion.article>
+  );
+}
