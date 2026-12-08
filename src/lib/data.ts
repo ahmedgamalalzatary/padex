@@ -132,7 +132,7 @@ export const PROGRAMS = [
     level: "Ages 7 – 15",
     body: "A term-based pathway for young players — fundamentals, footwork and friendly match play, with end-of-season tournaments.",
     price: "1,800 EGP / month",
-    image: img("photo-1526232761682-d26e85d9a98a", 1000),
+    image: img("photo-1686067388146-6fe2371f8eaa", 1000),
   },
 ];
 
