@@ -1,15 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useI18n } from "@/i18n/client";
+import { localePath, stripLocale } from "@/i18n/config";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { NAV_LINKS } from "@/lib/data";
 import { ArrowIcon } from "./ui";
 
 export function Navbar() {
-  const pathname = usePathname();
+  const { t, locale, NAV_LINKS } = useI18n();
+  const pathname = stripLocale(usePathname());
+  const otherLocale = locale === "ar" ? "en" : "ar";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const isHome = pathname === "/";
@@ -21,9 +23,12 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  // Close the drawer after navigating.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   // Solid bar everywhere except the very top of the home page.
   const solid = scrolled || !isHome || open;
@@ -39,7 +44,7 @@ export function Navbar() {
       >
         <nav className="mx-auto flex max-w-[88rem] items-center justify-between px-6 py-3.5 sm:px-10 lg:px-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3" aria-label="PadeX Club home">
+          <Link href="/" className="flex items-center gap-3" aria-label={t("PadeX Club home")}>
             <span
               className={`relative grid size-10 place-items-center overflow-hidden rounded-xl transition-colors ${
                 solid ? "bg-navy" : "bg-navy/90 ring-1 ring-white/15"
@@ -91,6 +96,17 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Full page load: the document's lang and dir change */}
+            <a
+              href={localePath(otherLocale, pathname)}
+              lang={otherLocale}
+              hrefLang={otherLocale}
+              className={`px-2 py-2 text-sm font-medium transition-colors ${
+                solid ? "text-ink-soft hover:text-ink" : "text-white/80 hover:text-white"
+              }`}
+            >
+              {otherLocale === "ar" ? "العربية" : "English"}
+            </a>
             <Link
               href="/book"
               className={`group hidden items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 sm:inline-flex ${
@@ -99,7 +115,7 @@ export function Navbar() {
                   : "bg-white text-navy hover:bg-turf hover:text-white"
               }`}
             >
-              Book a court
+              {t("Book a court")}
               <ArrowIcon />
             </Link>
 
@@ -109,7 +125,7 @@ export function Navbar() {
               className={`relative z-50 grid size-10 place-items-center rounded-full lg:hidden ${
                 solid ? "text-ink" : "text-white"
               }`}
-              aria-label="Toggle menu"
+              aria-label={t("Toggle menu")}
             >
               <span className="flex flex-col gap-1.5">
                 <motion.span
@@ -145,7 +161,7 @@ export function Navbar() {
               {NAV_LINKS.map((link, i) => (
                 <motion.div
                   key={link.href}
-                  initial={{ opacity: 0, x: -30 }}
+                  initial={{ opacity: 0, x: locale === "ar" ? 30 : -30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.1 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}
                 >
@@ -167,7 +183,7 @@ export function Navbar() {
                   href="/book"
                   className="inline-flex items-center gap-2 rounded-full bg-turf px-7 py-4 text-base font-medium text-white"
                 >
-                  Book a court <ArrowIcon />
+                  {t("Book a court")} <ArrowIcon />
                 </Link>
               </motion.div>
             </div>

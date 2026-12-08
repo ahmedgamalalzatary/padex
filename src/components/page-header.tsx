@@ -17,7 +17,7 @@ export function PageHeader({
     <section className="relative overflow-hidden bg-navy pt-32 pb-16 text-canvas lg:pt-40 lg:pb-24">
       <div className="court-grid absolute inset-0 opacity-[0.07]" aria-hidden />
       <div
-        className="pointer-events-none absolute -top-24 right-10 size-80 rounded-full bg-turf/20 blur-[120px]"
+        className="pointer-events-none absolute -top-24 end-10 size-80 rounded-full bg-turf/20 blur-[120px]"
         aria-hidden
       />
       <Section className="relative">

@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion-primitives";
 import { Section, Eyebrow, Button, ArrowIcon, Pill } from "@/components/ui";
 import { CourtLineDivider } from "@/components/court-lines";
-import { MEMBERSHIPS, PRICING } from "@/lib/data";
+import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Membership & Pricing",
-  description:
-    "Pay-as-you-play or join the club. Transparent peak and off-peak court rates and membership tiers at PadeX Club.",
-};
+export const generateMetadata = pageMetadata(
+  "/membership",
+  "Membership & Pricing",
+  "Pay-as-you-play or join the club. Transparent peak and off-peak court rates and membership tiers at PadeX Club.",
+);
 
 function Check() {
   return (
@@ -26,17 +25,19 @@ function Check() {
   );
 }
 
-export default function MembershipPage() {
+export default async function MembershipPage({ params }: LangProps) {
+  const { t, MEMBERSHIPS, PRICING } = await pageI18n(params);
+
   return (
     <>
       <PageHeader
-        eyebrow="Membership & pricing"
+        eyebrow={t("Membership & pricing")}
         title={
           <>
-            Pick your pace. <span className="italic text-turf-bright">Play your way.</span>
+            {t("Pick your pace.")} <span className="italic text-turf-bright">{t("Play your way.")}</span>
           </>
         }
-        intro="No lock-ins, no fine print. Walk on and pay per game, or join the club and unlock priority courts, discounts and league entry."
+        intro={t("No lock-ins, no fine print. Walk on and pay per game, or join the club and unlock priority courts, discounts and league entry.")}
       />
 
       {/* Membership tiers */}
@@ -53,7 +54,7 @@ export default function MembershipPage() {
               >
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-2xl">{m.name}</h2>
-                  {m.featured && <Pill tone="turf">Most popular</Pill>}
+                  {m.featured && <Pill tone="turf">{t("Most popular")}</Pill>}
                 </div>
                 <p className={`mt-1 text-sm ${m.featured ? "text-white/60" : "text-ink-soft"}`}>
                   {m.tagline}
@@ -83,7 +84,7 @@ export default function MembershipPage() {
                     variant={m.featured ? "turf" : "outline"}
                     className="w-full"
                   >
-                    {m.id === "casual" ? "Book a court" : `Join as ${m.name}`}
+                    {m.id === "casual" ? t("Book a court") : t("Join as {name}", { name: m.name })}
                     <ArrowIcon />
                   </Button>
                 </div>
@@ -100,23 +101,22 @@ export default function MembershipPage() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <Reveal>
-              <Eyebrow>Court rates</Eyebrow>
+              <Eyebrow>{t("Court rates")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md">
-                Honest, hourly pricing.
+                {t("Honest, hourly pricing.")}
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-5 max-w-sm leading-relaxed text-ink-soft">
-                Off-peak runs from opening until 5 PM. Peak is 5 PM – 11 PM, when the
-                lights come on and the club fills up. Members save on every slot.
+                {t("Off-peak runs from opening until 5 PM. Peak is 5 PM – 11 PM, when the lights come on and the club fills up. Members save on every slot.")}
               </p>
             </Reveal>
             <Reveal delay={0.15}>
               <div className="mt-7 flex gap-4">
-                <Pill tone="navy">Off-peak · before 5 PM</Pill>
-                <Pill tone="turf">Peak · 5–11 PM</Pill>
+                <Pill tone="navy">{t("Off-peak · before 5 PM")}</Pill>
+                <Pill tone="turf">{t("Peak · 5–11 PM")}</Pill>
               </div>
             </Reveal>
           </div>
@@ -124,13 +124,13 @@ export default function MembershipPage() {
           <div className="lg:col-span-8">
             <Reveal delay={0.1}>
               <div className="overflow-hidden rounded-3xl border border-line bg-paper">
-                <table className="w-full text-left">
+                <table className="w-full text-start">
                   <thead>
                     <tr className="border-b border-line text-xs uppercase tracking-wider text-ink-soft/70">
-                      <th className="px-6 py-4 font-medium">Court</th>
-                      <th className="px-6 py-4 font-medium">Session</th>
-                      <th className="px-6 py-4 text-right font-medium">Off-peak</th>
-                      <th className="px-6 py-4 text-right font-medium">Peak</th>
+                      <th className="px-6 py-4 text-start font-medium">{t("Court")}</th>
+                      <th className="px-6 py-4 text-start font-medium">{t("Session")}</th>
+                      <th className="px-6 py-4 text-end font-medium">{t("Off-peak")}</th>
+                      <th className="px-6 py-4 text-end font-medium">{t("Peak")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -141,12 +141,12 @@ export default function MembershipPage() {
                       >
                         <td className="font-display px-6 py-5 text-lg">{row.court}</td>
                         <td className="px-6 py-5 text-sm text-ink-soft">{row.duration}</td>
-                        <td className="px-6 py-5 text-right font-medium">
-                          {row.offPeak} <span className="text-xs text-ink-soft">EGP</span>
+                        <td className="px-6 py-5 text-end font-medium">
+                          {row.offPeak} <span className="text-xs text-ink-soft">{t("EGP")}</span>
                         </td>
-                        <td className="px-6 py-5 text-right">
+                        <td className="px-6 py-5 text-end">
                           <span className="font-display text-lg text-turf">{row.peak}</span>{" "}
-                          <span className="text-xs text-ink-soft">EGP</span>
+                          <span className="text-xs text-ink-soft">{t("EGP")}</span>
                         </td>
                       </tr>
                     ))}
@@ -156,8 +156,7 @@ export default function MembershipPage() {
             </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-4 text-xs text-ink-soft">
-                Prices per court, per session. Rackets and balls available to rent at the
-                desk. Group clinics and coaching priced separately.
+                {t("Prices per court, per session. Rackets and balls available to rent at the desk. Group clinics and coaching priced separately.")}
               </p>
             </Reveal>
           </div>

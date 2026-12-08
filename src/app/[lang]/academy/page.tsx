@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHeader } from "@/components/page-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion-primitives";
 import { Section, Eyebrow, Button, ArrowIcon, Pill } from "@/components/ui";
-import { PROGRAMS, TOURNAMENTS, LEAGUE_STANDINGS } from "@/lib/data";
+import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Academy & Leagues",
-  description:
-    "Private coaching, group clinics, a juniors academy, and weekly leagues at PadeX Club.",
-};
+export const generateMetadata = pageMetadata(
+  "/academy",
+  "Academy & Leagues",
+  "Private coaching, group clinics, a juniors academy, and weekly leagues at PadeX Club.",
+);
 
 function TrendIcon({ trend }: { trend: "up" | "down" | "same" }) {
   if (trend === "same")
@@ -30,17 +29,19 @@ function TrendIcon({ trend }: { trend: "up" | "down" | "same" }) {
   );
 }
 
-export default function AcademyPage() {
+export default async function AcademyPage({ params }: LangProps) {
+  const { t, PROGRAMS, TOURNAMENTS, LEAGUE_STANDINGS } = await pageI18n(params);
+
   return (
     <>
       <PageHeader
-        eyebrow="Academy & leagues"
+        eyebrow={t("Academy & leagues")}
         title={
           <>
-            Coaching that sticks. <span className="italic text-turf-bright">Competition that calls.</span>
+            {t("Coaching that sticks.")} <span className="italic text-turf-bright">{t("Competition that calls.")}</span>
           </>
         }
-        intro="Whether you're picking up a racket for the first time or chasing the top of the ladder, PadeX has a level with your name on it."
+        intro={t("Whether you're picking up a racket for the first time or chasing the top of the ladder, PadeX has a level with your name on it.")}
       />
 
       {/* Programs */}
@@ -48,11 +49,11 @@ export default function AcademyPage() {
         <div className="flex items-end justify-between gap-6">
           <div>
             <Reveal>
-              <Eyebrow>Coaching</Eyebrow>
+              <Eyebrow>{t("Coaching")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md max-w-lg">
-                Programs for every age and ambition.
+                {t("Programs for every age and ambition.")}
               </h2>
             </Reveal>
           </div>
@@ -92,23 +93,23 @@ export default function AcademyPage() {
           {/* Standings */}
           <div className="lg:col-span-7">
             <Reveal>
-              <Eyebrow className="text-turf-bright">Night League · Live table</Eyebrow>
+              <Eyebrow className="text-turf-bright">{t("Night League · Live table")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
-              <h2 className="font-display mt-4 display-md">The ladder.</h2>
+              <h2 className="font-display mt-4 display-md">{t("The ladder.")}</h2>
             </Reveal>
 
             <Reveal delay={0.1}>
               <div className="mt-10 overflow-hidden rounded-2xl border border-white/10">
-                <table className="w-full text-left text-sm">
+                <table className="w-full text-start text-sm">
                   <thead>
                     <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-white/45">
-                      <th className="py-3 pl-5 font-medium">#</th>
-                      <th className="py-3 font-medium">Team</th>
-                      <th className="py-3 text-center font-medium">P</th>
-                      <th className="py-3 text-center font-medium">W</th>
-                      <th className="py-3 text-center font-medium">Pts</th>
-                      <th className="py-3 pr-5 text-center font-medium">Form</th>
+                      <th className="py-3 ps-5 text-start font-medium">#</th>
+                      <th className="py-3 text-start font-medium">{t("Team")}</th>
+                      <th className="py-3 text-center font-medium">{t("P")}</th>
+                      <th className="py-3 text-center font-medium">{t("W")}</th>
+                      <th className="py-3 text-center font-medium">{t("Pts")}</th>
+                      <th className="py-3 pe-5 text-center font-medium">{t("Form")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -119,7 +120,7 @@ export default function AcademyPage() {
                           s.rank === 1 ? "bg-turf/10" : ""
                         }`}
                       >
-                        <td className="py-4 pl-5">
+                        <td className="py-4 ps-5">
                           <span
                             className={`font-display text-lg ${
                               s.rank === 1 ? "text-turf-bright" : "text-white/70"
@@ -134,7 +135,7 @@ export default function AcademyPage() {
                         <td className="py-4 text-center font-display text-lg text-white">
                           {s.points}
                         </td>
-                        <td className="py-4 pr-5 text-center">
+                        <td className="py-4 pe-5 text-center">
                           <span className="inline-flex justify-center">
                             <TrendIcon trend={s.trend} />
                           </span>
@@ -150,10 +151,10 @@ export default function AcademyPage() {
           {/* Tournaments */}
           <div className="lg:col-span-5">
             <Reveal>
-              <Eyebrow className="text-turf-bright">What&apos;s on</Eyebrow>
+              <Eyebrow className="text-turf-bright">{t("What's on")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
-              <h2 className="font-display mt-4 display-md">Fixtures.</h2>
+              <h2 className="font-display mt-4 display-md">{t("Fixtures.")}</h2>
             </Reveal>
 
             <Stagger className="mt-10 space-y-4">
@@ -176,7 +177,7 @@ export default function AcademyPage() {
             <Reveal delay={0.15}>
               <div className="mt-8">
                 <Button href="/book" variant="turf">
-                  Join a session <ArrowIcon />
+                  {t("Join a session")} <ArrowIcon />
                 </Button>
               </div>
             </Reveal>

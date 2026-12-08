@@ -1,21 +1,25 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { Hero } from "@/components/home/hero";
 import { Marquee } from "@/components/marquee";
 import { CourtCard } from "@/components/court-card";
 import { CourtLineDivider } from "@/components/court-lines";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion-primitives";
 import { Section, Eyebrow, Button, ArrowIcon, Pill } from "@/components/ui";
-import { COURTS, FEATURES, PROGRAMS, MEMBERSHIPS, LOUNGE } from "@/lib/data";
+import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
 
-export default function HomePage() {
+export const generateMetadata = pageMetadata("/");
+
+export default async function HomePage({ params }: LangProps) {
+  const { t, COURTS, FEATURES, PROGRAMS, MEMBERSHIPS, LOUNGE } = await pageI18n(params);
+
   return (
     <>
       <Hero />
 
       {/* Marquee band */}
       <div className="border-y border-line bg-navy py-6 text-canvas">
-        <Marquee items={["Padel", "Football", "Coaching", "Leagues", "Community"]} />
+        <Marquee items={[t("Padel"), t("Football"), t("Coaching"), t("Leagues"), t("Community")]} />
       </div>
 
       {/* Intro statement */}
@@ -23,26 +27,22 @@ export default function HomePage() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-3">
             <Reveal>
-              <Eyebrow>The club</Eyebrow>
+              <Eyebrow>{t("The club")}</Eyebrow>
             </Reveal>
           </div>
           <div className="lg:col-span-9">
             <Reveal delay={0.1}>
               <p className="font-display text-2xl font-light leading-[1.3] tracking-tight sm:text-4xl lg:text-[2.75rem]">
-                PadeX is El Sheikh Zayed&apos;s newest sports community — a place
-                built around the <span className="italic text-turf">click of the ball</span>,
-                the floodlit night, and the people you&apos;ll keep coming back to
-                play with.
+                {t("PadeX is El Sheikh Zayed's newest sports community — a place built around the")} <span className="italic text-turf">{t("click of the ball")}</span>{t(", the floodlit night, and the people you'll keep coming back to play with.")}
               </p>
             </Reveal>
             <Reveal delay={0.2}>
               <div className="mt-10 flex flex-wrap items-center gap-6">
                 <Button href="/about" variant="outline">
-                  Our story <ArrowIcon />
+                  {t("Our story")} <ArrowIcon />
                 </Button>
                 <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-                  Two padel courts, one football field, a coaching academy, leagues,
-                  and a clubhouse café — all under one roof.
+                  {t("Two padel courts, one football field, a coaching academy, leagues, and a clubhouse café — all under one roof.")}
                 </p>
               </div>
             </Reveal>
@@ -57,17 +57,17 @@ export default function HomePage() {
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <Reveal>
-              <Eyebrow>Three ways to play</Eyebrow>
+              <Eyebrow>{t("Three ways to play")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md max-w-xl">
-                Courts engineered for the love of the game.
+                {t("Courts engineered for the love of the game.")}
               </h2>
             </Reveal>
           </div>
           <Reveal delay={0.1}>
             <Button href="/courts" variant="ghost">
-              All courts <ArrowIcon />
+              {t("All courts")} <ArrowIcon />
             </Button>
           </Reveal>
         </div>
@@ -83,17 +83,17 @@ export default function HomePage() {
       <section className="relative mt-12 overflow-hidden bg-navy py-24 text-canvas lg:py-32">
         <div className="court-grid absolute inset-0 opacity-[0.06]" aria-hidden />
         <div
-          className="pointer-events-none absolute -left-32 top-1/3 size-96 rounded-full bg-turf/20 blur-[130px]"
+          className="pointer-events-none absolute -start-32 top-1/3 size-96 rounded-full bg-turf/20 blur-[130px]"
           aria-hidden
         />
         <Section>
           <div className="max-w-2xl">
             <Reveal>
-              <Eyebrow className="text-turf-bright">Why PadeX</Eyebrow>
+              <Eyebrow className="text-turf-bright">{t("Why PadeX")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md">
-                A serious club that never takes itself too seriously.
+                {t("A serious club that never takes itself too seriously.")}
               </h2>
             </Reveal>
           </div>
@@ -124,16 +124,16 @@ export default function HomePage() {
               <div className="overflow-hidden rounded-3xl">
                 <Image
                   src={PROGRAMS[0].image}
-                  alt="Padel coaching"
+                  alt={t("Padel coaching")}
                   width={900}
                   height={1100}
                   className="aspect-[4/5] w-full object-cover"
                 />
               </div>
-              <div className="absolute -bottom-6 -right-4 max-w-[14rem] rounded-2xl border border-line bg-paper p-5 shadow-xl sm:-right-6">
-                <p className="font-display text-3xl text-turf">+1.2k</p>
+              <div className="absolute -bottom-6 -end-4 max-w-[14rem] rounded-2xl border border-line bg-paper p-5 shadow-xl sm:-end-6">
+                <p className="font-display text-3xl text-turf"><bdi dir="ltr">{t("+1.2k")}</bdi></p>
                 <p className="mt-1 text-sm text-ink-soft">
-                  players in our leagues & socials this season.
+                  {t("players in our leagues & socials this season.")}
                 </p>
               </div>
             </div>
@@ -141,18 +141,16 @@ export default function HomePage() {
 
           <div>
             <Reveal>
-              <Eyebrow>Academy & leagues</Eyebrow>
+              <Eyebrow>{t("Academy & leagues")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md">
-                Get better. Compete. Belong.
+                {t("Get better. Compete. Belong.")}
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-6 max-w-md leading-relaxed text-ink-soft">
-                From first-timers to the Night League ladder, there&apos;s always a
-                next level at PadeX. Certified coaches, structured clinics, and weekly
-                competition that keeps the club buzzing after dark.
+                {t("From first-timers to the Night League ladder, there's always a next level at PadeX. Certified coaches, structured clinics, and weekly competition that keeps the club buzzing after dark.")}
               </p>
             </Reveal>
 
@@ -175,7 +173,7 @@ export default function HomePage() {
             <Reveal delay={0.15}>
               <div className="mt-8">
                 <Button href="/academy" variant="solid">
-                  Academy & leagues <ArrowIcon />
+                  {t("Academy & leagues")} <ArrowIcon />
                 </Button>
               </div>
             </Reveal>
@@ -188,16 +186,16 @@ export default function HomePage() {
         <div className="relative h-[60vh] min-h-[420px] w-full">
           <Image
             src={LOUNGE.image}
-            alt="The PadeX lounge"
+            alt={t("The PadeX lounge")}
             fill
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-navy-deep/90 via-navy-deep/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-navy-deep/90 via-navy-deep/60 to-transparent" />
           <Section className="relative flex h-full items-center">
             <div className="max-w-lg text-canvas">
               <Reveal>
-                <Eyebrow className="text-turf-bright">Off the court</Eyebrow>
+                <Eyebrow className="text-turf-bright">{t("Off the court")}</Eyebrow>
               </Reveal>
               <Reveal delay={0.05}>
                 <h2 className="font-display mt-4 display-md">{LOUNGE.title}</h2>
@@ -223,11 +221,11 @@ export default function HomePage() {
       <Section className="py-24 lg:py-32">
         <div className="flex flex-col items-center text-center">
           <Reveal>
-            <Eyebrow>Membership</Eyebrow>
+            <Eyebrow>{t("Membership")}</Eyebrow>
           </Reveal>
           <Reveal delay={0.05}>
             <h2 className="font-display mt-4 display-md max-w-2xl">
-              Play more, pay less, belong fully.
+              {t("Play more, pay less, belong fully.")}
             </h2>
           </Reveal>
         </div>
@@ -244,7 +242,7 @@ export default function HomePage() {
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-display text-2xl">{m.name}</h3>
-                  {m.featured && <Pill tone="turf">Most popular</Pill>}
+                  {m.featured && <Pill tone="turf">{t("Most popular")}</Pill>}
                 </div>
                 <p
                   className={`mt-1 text-sm ${
@@ -277,7 +275,7 @@ export default function HomePage() {
                     m.featured ? "text-turf-bright" : "text-navy hover:text-turf"
                   }`}
                 >
-                  See plan <ArrowIcon />
+                  {t("See plan")} <ArrowIcon />
                 </Link>
               </div>
             </Reveal>

@@ -2,7 +2,8 @@
    PadeX Club — booking engine (client-side, localStorage only)
 ------------------------------------------------------------------ */
 
-import { COURTS, type Court } from "./data";
+import type { Locale } from "@/i18n/config";
+import type { Court } from "./data";
 
 export type Booking = {
   id: string;
@@ -41,11 +42,7 @@ export function saveBooking(booking: Booking): void {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
 }
 
-/* ---- court helpers -------------------------------------------- */
-
-export function getCourt(courtId: string): Court | undefined {
-  return COURTS.find((c) => c.id === courtId);
-}
+/* ---- pricing --------------------------------------------------- */
 
 /* Peak hours: 17:00–23:00. Returns the price for a given court + time. */
 export function priceFor(court: Court, time: string): number {
@@ -104,9 +101,12 @@ export function getTakenSlots(courtId: string, date: string, slotMinutes: number
   return taken;
 }
 
+/* Arabic dates keep Latin digits, matching the prices and times. */
+const DATE_LOCALE: Record<Locale, string> = { en: "en-US", ar: "ar-EG-u-nu-latn" };
+
 /* ---- date helpers --------------------------------------------- */
 
-export function nextDays(count: number): { value: string; weekday: string; day: string; month: string }[] {
+export function nextDays(count: number, locale: Locale): { value: string; weekday: string; day: string; month: string }[] {
   const out = [];
   const base = new Date();
   for (let i = 0; i < count; i++) {
@@ -114,9 +114,9 @@ export function nextDays(count: number): { value: string; weekday: string; day: 
     d.setDate(base.getDate() + i);
     out.push({
       value: toISODate(d),
-      weekday: d.toLocaleDateString("en-US", { weekday: "short" }),
-      day: d.toLocaleDateString("en-US", { day: "2-digit" }),
-      month: d.toLocaleDateString("en-US", { month: "short" }),
+      weekday: d.toLocaleDateString(DATE_LOCALE[locale], { weekday: "short" }),
+      day: d.toLocaleDateString(DATE_LOCALE[locale], { day: "2-digit" }),
+      month: d.toLocaleDateString(DATE_LOCALE[locale], { month: "short" }),
     });
   }
   return out;
@@ -128,18 +128,19 @@ export function toISODate(d: Date): string {
   ).padStart(2, "0")}`;
 }
 
-export function prettyDate(iso: string): string {
+export function prettyDate(iso: string, locale: Locale): string {
   const d = new Date(iso + "T00:00:00");
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(DATE_LOCALE[locale], {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
 }
 
-export function formatTime(time: string): string {
+export function formatTime(time: string, locale: Locale): string {
   const [h, m] = time.split(":").map(Number);
-  const period = h >= 12 ? "PM" : "AM";
+  const [am, pm] = locale === "ar" ? ["ص", "م"] : ["AM", "PM"];
+  const period = h >= 12 ? pm : am;
   const hour12 = h % 12 === 0 ? 12 : h % 12;
   return `${hour12}:${String(m).padStart(2, "0")} ${period}`;
 }

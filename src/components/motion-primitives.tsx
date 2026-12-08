@@ -98,8 +98,7 @@ export function WordReveal({
         <span
           key={i}
           aria-hidden
-          className="inline-block overflow-hidden align-bottom"
-          style={{ paddingBottom: "0.12em", marginBottom: "-0.12em" }}
+          className="inline-block overflow-hidden align-bottom pb-[0.12em] mb-[-0.12em] rtl:pb-[0.25em] rtl:mb-[-0.25em]"
         >
           <motion.span
             className="inline-block"

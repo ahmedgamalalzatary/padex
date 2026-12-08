@@ -1,28 +1,29 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/motion-primitives";
 import { Section, Eyebrow, Button, ArrowIcon } from "@/components/ui";
 import { CourtLineDivider } from "@/components/court-lines";
-import { COURTS } from "@/lib/data";
+import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Courts",
-  description:
-    "Two glass-walled padel courts and a floodlit five-a-side football field at PadeX Club, El Sheikh Zayed.",
-};
+export const generateMetadata = pageMetadata(
+  "/courts",
+  "Courts",
+  "Two glass-walled padel courts and a floodlit five-a-side football field at PadeX Club, El Sheikh Zayed.",
+);
 
-export default function CourtsPage() {
+export default async function CourtsPage({ params }: LangProps) {
+  const { t, COURTS } = await pageI18n(params);
+
   return (
     <>
       <PageHeader
-        eyebrow="The courts"
+        eyebrow={t("The courts")}
         title={
           <>
-            Three surfaces. <span className="italic text-turf-bright">One obsession.</span>
+            {t("Three surfaces.")} <span className="italic text-turf-bright">{t("One obsession.")}</span>
           </>
         }
-        intro="Every court at PadeX is built to tournament spec and lit for the night. Pick your game — we'll have it ready."
+        intro={t("Every court at PadeX is built to tournament spec and lit for the night. Pick your game — we'll have it ready.")}
       />
 
       {/* Alternating editorial showcase */}
@@ -45,8 +46,8 @@ export default function CourtsPage() {
                       className="aspect-[5/4] w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/40 to-transparent" />
-                    <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-xs font-medium uppercase tracking-wider text-navy backdrop-blur">
-                      {court.sport}
+                    <span className="absolute start-5 top-5 rounded-full bg-white/90 px-3 py-1 text-xs font-medium uppercase tracking-wider text-navy backdrop-blur">
+                      {t(court.sport)}
                     </span>
                   </div>
                 </Reveal>
@@ -62,29 +63,29 @@ export default function CourtsPage() {
                     <dl className="mt-8 grid max-w-md grid-cols-2 gap-6 border-t border-line pt-8">
                       <div>
                         <dt className="text-xs uppercase tracking-wider text-ink-soft/70">
-                          Surface
+                          {t("Surface")}
                         </dt>
                         <dd className="font-display mt-1 text-lg">{court.surface}</dd>
                       </div>
                       <div>
                         <dt className="text-xs uppercase tracking-wider text-ink-soft/70">
-                          Capacity
+                          {t("Capacity")}
                         </dt>
                         <dd className="font-display mt-1 text-lg">{court.capacity}</dd>
                       </div>
                       <div>
                         <dt className="text-xs uppercase tracking-wider text-ink-soft/70">
-                          Session
+                          {t("Session")}
                         </dt>
                         <dd className="font-display mt-1 text-lg">
-                          {court.slotMinutes} min
+                          {t("{n} min", { n: court.slotMinutes })}
                         </dd>
                       </div>
                       <div>
                         <dt className="text-xs uppercase tracking-wider text-ink-soft/70">
-                          Lighting
+                          {t("Lighting")}
                         </dt>
-                        <dd className="font-display mt-1 text-lg">Stadium LED</dd>
+                        <dd className="font-display mt-1 text-lg">{t("Stadium LED")}</dd>
                       </div>
                     </dl>
 
@@ -101,7 +102,7 @@ export default function CourtsPage() {
 
                     <div className="mt-8">
                       <Button href={`/book?court=${court.id}`} variant="solid">
-                        Book {court.name} <ArrowIcon />
+                        {t("Book {name}", { name: court.name })} <ArrowIcon />
                       </Button>
                     </div>
                   </div>

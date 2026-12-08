@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHeader } from "@/components/page-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion-primitives";
 import { Section, Eyebrow, Button, ArrowIcon } from "@/components/ui";
 import { CourtLineDivider } from "@/components/court-lines";
-import { LOUNGE, STATS } from "@/lib/data";
+import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "PadeX Club is the newest sports community in El Sheikh Zayed — built around padel, football, and the people who play.",
-};
+export const generateMetadata = pageMetadata(
+  "/about",
+  "About",
+  "PadeX Club is the newest sports community in El Sheikh Zayed — built around padel, football, and the people who play.",
+);
 
 const VALUES = [
   {
@@ -25,19 +24,21 @@ const VALUES = [
     title: "Always open, always warm",
     body: "Eighteen hours a day, a welcome at the desk, and a café that knows your order. The little things are the whole thing.",
   },
-];
+] as const;
 
-export default function AboutPage() {
+export default async function AboutPage({ params }: LangProps) {
+  const { t, LOUNGE, STATS } = await pageI18n(params);
+
   return (
     <>
       <PageHeader
-        eyebrow="About PadeX"
+        eyebrow={t("About PadeX")}
         title={
           <>
-            Built in Zayed, <span className="italic text-turf-bright">for Zayed.</span>
+            {t("Built in Zayed,")} <span className="italic text-turf-bright">{t("for Zayed.")}</span>
           </>
         }
-        intro="What started as two courts and a floodlight has grown into the area's most alive sports community."
+        intro={t("What started as two courts and a floodlight has grown into the area's most alive sports community.")}
       />
 
       {/* Story */}
@@ -45,11 +46,11 @@ export default function AboutPage() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <Reveal>
-              <Eyebrow>Our story</Eyebrow>
+              <Eyebrow>{t("Our story")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md">
-                The sound that started it all.
+                {t("The sound that started it all.")}
               </h2>
             </Reveal>
           </div>
@@ -57,16 +58,10 @@ export default function AboutPage() {
             <Reveal delay={0.1}>
               <div className="space-y-5 text-lg leading-relaxed text-ink-soft">
                 <p>
-                  Padel arrived in Egypt and something clicked — literally. That sharp
-                  pop of a ball off glass became the soundtrack of evenings across
-                  Cairo. We wanted Sheikh Zayed to have a home for it that felt less
-                  like a facility and more like a club.
+                  {t("Padel arrived in Egypt and something clicked — literally. That sharp pop of a ball off glass became the soundtrack of evenings across Cairo. We wanted Sheikh Zayed to have a home for it that felt less like a facility and more like a club.")}
                 </p>
                 <p>
-                  So we built PadeX: two glass-walled padel courts, a floodlit football
-                  field, a coaching academy, and a clubhouse café — all designed for the
-                  hours after work when the city wants to move. No stuffiness, no
-                  membership gatekeeping. Just great courts and good people.
+                  {t("So we built PadeX: two glass-walled padel courts, a floodlit football field, a coaching academy, and a clubhouse café — all designed for the hours after work when the city wants to move. No stuffiness, no membership gatekeeping. Just great courts and good people.")}
                 </p>
               </div>
             </Reveal>
@@ -103,7 +98,7 @@ export default function AboutPage() {
           </Reveal>
           <div>
             <Reveal>
-              <Eyebrow className="text-turf-bright">The clubhouse</Eyebrow>
+              <Eyebrow className="text-turf-bright">{t("The clubhouse")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md">{LOUNGE.title}</h2>
@@ -126,11 +121,11 @@ export default function AboutPage() {
       {/* Values */}
       <Section className="py-20 lg:py-28">
         <Reveal>
-          <Eyebrow>What we believe</Eyebrow>
+          <Eyebrow>{t("What we believe")}</Eyebrow>
         </Reveal>
         <Reveal delay={0.05}>
           <h2 className="font-display mt-4 display-md max-w-2xl">
-            Three things we&apos;ll never compromise on.
+            {t("Three things we'll never compromise on.")}
           </h2>
         </Reveal>
 
@@ -139,8 +134,8 @@ export default function AboutPage() {
             <StaggerItem key={v.title}>
               <div className="border-t-2 border-turf pt-6">
                 <span className="font-display text-2xl text-turf">0{i + 1}</span>
-                <h3 className="font-display mt-3 text-xl">{v.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-soft">{v.body}</p>
+                <h3 className="font-display mt-3 text-xl">{t(v.title)}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">{t(v.body)}</p>
               </div>
             </StaggerItem>
           ))}
@@ -151,10 +146,10 @@ export default function AboutPage() {
         <Reveal>
           <div className="mt-16 flex flex-col items-center gap-6 text-center">
             <h2 className="font-display display-md max-w-xl">
-              Come see it for yourself.
+              {t("Come see it for yourself.")}
             </h2>
             <Button href="/book" variant="turf">
-              Book your first game <ArrowIcon />
+              {t("Book your first game")} <ArrowIcon />
             </Button>
           </div>
         </Reveal>

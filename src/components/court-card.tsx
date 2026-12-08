@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useI18n } from "@/i18n/client";
 import { motion } from "motion/react";
 import type { Court } from "@/lib/data";
 import { ArrowIcon } from "./ui";
 
 export function CourtCard({ court, index = 0 }: { court: Court; index?: number }) {
+  const { t } = useI18n();
   return (
     <motion.article
       initial={{ opacity: 0, y: 40 }}
@@ -25,15 +26,15 @@ export function CourtCard({ court, index = 0 }: { court: Court; index?: number }
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/70 via-transparent to-transparent" />
         <span
-          className={`absolute left-4 top-4 rounded-full px-3 py-1 text-[0.7rem] font-medium uppercase tracking-wider backdrop-blur-md ${
+          className={`absolute start-4 top-4 rounded-full px-3 py-1 text-[0.7rem] font-medium uppercase tracking-wider backdrop-blur-md ${
             court.sport === "padel"
               ? "bg-turf/90 text-white"
               : "bg-navy/90 text-white"
           }`}
         >
-          {court.sport}
+          {t(court.sport)}
         </span>
-        <div className="absolute bottom-4 left-4">
+        <div className="absolute bottom-4 start-4">
           <p className="text-xs uppercase tracking-[0.2em] text-white/70">
             {court.tagline}
           </p>
@@ -46,11 +47,11 @@ export function CourtCard({ court, index = 0 }: { court: Court; index?: number }
 
         <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-5 text-sm">
           <div>
-            <dt className="text-xs uppercase tracking-wider text-ink-soft/70">Surface</dt>
+            <dt className="text-xs uppercase tracking-wider text-ink-soft/70">{t("Surface")}</dt>
             <dd className="mt-0.5 text-ink">{court.surface}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wider text-ink-soft/70">Players</dt>
+            <dt className="text-xs uppercase tracking-wider text-ink-soft/70">{t("Players")}</dt>
             <dd className="mt-0.5 text-ink">{court.capacity}</dd>
           </div>
         </dl>
@@ -70,8 +71,8 @@ export function CourtCard({ court, index = 0 }: { court: Court; index?: number }
           href={`/book?court=${court.id}`}
           className="group/btn mt-6 inline-flex items-center gap-2 text-sm font-medium text-navy transition-colors hover:text-turf"
         >
-          Book {court.name}
-          <ArrowIcon className="group-hover/btn:translate-x-1" />
+          {t("Book {name}", { name: court.name })}
+          <ArrowIcon className="group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1" />
         </Link>
       </div>
     </motion.article>

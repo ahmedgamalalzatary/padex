@@ -15,7 +15,7 @@ export const CLUB = {
   facebook: "https://www.facebook.com/padexclub/",
   hoursLabel: "Daily · 8:00 AM – 2:00 AM",
   addressLines: ["Beverly Hills", "El Sheikh Zayed City", "Giza, Egypt"],
-} as const;
+};
 
 export type Sport = "padel" | "football";
 

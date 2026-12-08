@@ -1,16 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useI18n } from "@/i18n/client";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { WordReveal } from "@/components/motion-primitives";
 import { ArrowIcon } from "@/components/ui";
-import { STATS } from "@/lib/data";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function Hero() {
+  const { t, STATS } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -26,7 +26,7 @@ export function Hero() {
       <motion.div style={{ y: imageY }} className="absolute inset-0 scale-110">
         <Image
           src="https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=2400&q=80"
-          alt="Padel court at night"
+          alt={t("Padel court at night")}
           fill
           priority
           quality={90}
@@ -34,7 +34,7 @@ export function Hero() {
           className="object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/55 to-navy-deep/70" />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-deep/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-navy-deep/80 to-transparent" />
       </motion.div>
 
       {/* court grid texture */}
@@ -52,14 +52,14 @@ export function Hero() {
           className="flex items-center gap-3 text-white/80"
         >
           <span className="size-1.5 rounded-full bg-turf-bright" />
-          <span className="eyebrow">Newest Sports Community · El Sheikh Zayed</span>
+          <span className="eyebrow">{t("Newest Sports Community · El Sheikh Zayed")}</span>
         </motion.div>
 
         <h1 className="font-display mt-6 max-w-5xl text-white display-xl font-light">
-          <WordReveal text="Where Zayed" delay={0.15} />
+          <WordReveal text={t("Where Zayed")} delay={0.15} />
           <br />
           <span className="italic text-turf-bright">
-            <WordReveal text="comes to play." delay={0.4} />
+            <WordReveal text={t("comes to play.")} delay={0.4} />
           </span>
         </h1>
 
@@ -70,8 +70,7 @@ export function Hero() {
           className="mt-8 flex flex-col gap-8"
         >
           <p className="max-w-md text-lg leading-relaxed text-white/75">
-            Two glass-walled padel courts and a floodlit football field — open
-            until 2 AM, every night. Book in three taps.
+            {t("Two glass-walled padel courts and a floodlit football field — open until 2 AM, every night. Book in three taps.")}
           </p>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -79,14 +78,14 @@ export function Hero() {
               href="/book"
               className="group inline-flex items-center gap-2 rounded-full bg-turf px-8 py-4 text-base font-medium text-white transition-all duration-300 hover:bg-turf-bright hover:-translate-y-0.5"
             >
-              Book a court
+              {t("Book a court")}
               <ArrowIcon />
             </Link>
             <Link
               href="/courts"
               className="group inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-4 text-base font-medium text-white backdrop-blur-sm transition-all duration-300 hover:border-white hover:bg-white hover:text-navy"
             >
-              Explore the courts
+              {t("Explore the courts")}
             </Link>
           </div>
         </motion.div>
@@ -115,10 +114,10 @@ export function Hero() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4 }}
         style={{ opacity: fade }}
-        className="absolute bottom-8 right-8 hidden flex-col items-center gap-2 text-white/50 lg:flex"
+        className="absolute bottom-8 end-8 hidden flex-col items-center gap-2 text-white/50 lg:flex"
       >
-        <span className="text-[0.65rem] uppercase tracking-[0.3em] [writing-mode:vertical-lr]">
-          Scroll
+        <span className="text-[0.65rem] uppercase tracking-[0.3em] [writing-mode:vertical-lr] rtl:hidden">
+          {t("Scroll")}
         </span>
         <motion.span
           animate={{ height: [12, 28, 12] }}

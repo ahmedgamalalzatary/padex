@@ -1,15 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { COURTS } from "@/lib/data";
+import type { Court } from "@/lib/data";
+import { Link, useI18n } from "@/i18n/client";
+import { toLatinDigits } from "@/i18n/config";
 import {
   formatTime,
   generateSlots,
-  getCourt,
   getTakenSlots,
   isPeak,
   newId,
@@ -23,18 +23,20 @@ import { ArrowIcon } from "@/components/ui";
 import { Stepper } from "./stepper";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const DAYS = nextDays(14);
 
 type Details = { name: string; phone: string; players: number };
 
 export function BookingFlow() {
+  const { t, locale, COURTS } = useI18n();
+  const [days] = useState(() => nextDays(14, locale));
+  const getCourt = (id: string) => COURTS.find((c) => c.id === id);
   const params = useSearchParams();
   const presetCourt = params.get("court");
 
   const [step, setStep] = useState(presetCourt && getCourt(presetCourt) ? 1 : 0);
   const [dir, setDir] = useState(1);
   const [courtId, setCourtId] = useState(presetCourt ?? "");
-  const [date, setDate] = useState(DAYS[0].value);
+  const [date, setDate] = useState(days[0].value);
   const [time, setTime] = useState("");
   const [details, setDetails] = useState<Details>({ name: "", phone: "", players: 2 });
   const [card, setCard] = useState({ number: "", name: "", expiry: "", cvc: "" });
@@ -50,6 +52,7 @@ export function BookingFlow() {
     () => (court ? getTakenSlots(court.id, date, court.slotMinutes) : new Set<string>()),
     [court, date],
   );
+  const sign = locale === "ar" ? -1 : 1; // slide direction
   const price = court && time ? priceFor(court, time) : 0;
 
   function go(next: number) {
@@ -98,7 +101,7 @@ export function BookingFlow() {
   if (confirmed) return <Confirmation booking={confirmed} />;
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_22rem]">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
       {/* Main panel */}
       <div>
         <Stepper current={step} />
@@ -108,20 +111,20 @@ export function BookingFlow() {
             <motion.div
               key={step}
               custom={dir}
-              initial={{ opacity: 0, x: dir * 40 }}
+              initial={{ opacity: 0, x: sign * dir * 40 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: dir * -40 }}
+              exit={{ opacity: 0, x: sign * dir * -40 }}
               transition={{ duration: 0.4, ease: EASE }}
             >
               {/* STEP 0 — court */}
               {step === 0 && (
-                <Step title="Choose your court" subtitle="Where do you want to play?">
+                <Step title={t("Choose your court")} subtitle={t("Where do you want to play?")}>
                   <div className="grid gap-4 sm:grid-cols-3">
                     {COURTS.map((c) => (
                       <button
                         key={c.id}
                         onClick={() => pickCourt(c.id)}
-                        className="group relative overflow-hidden rounded-2xl border border-line text-left transition-all hover:-translate-y-1 hover:border-turf"
+                        className="group relative overflow-hidden rounded-2xl border border-line text-start transition-all hover:-translate-y-1 hover:border-turf"
                       >
                         <div className="relative aspect-[4/3]">
                           <Image
@@ -134,11 +137,11 @@ export function BookingFlow() {
                           <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/85 to-transparent" />
                           <div className="absolute bottom-0 p-4">
                             <span className="text-[0.65rem] uppercase tracking-wider text-turf-bright">
-                              {c.sport}
+                              {t(c.sport)}
                             </span>
                             <h3 className="font-display text-lg text-white">{c.name}</h3>
                             <p className="text-xs text-white/60">
-                              {c.slotMinutes} min · {c.capacity}
+                              {t("{n} min", { n: c.slotMinutes })} · {c.capacity}
                             </p>
                           </div>
                         </div>
@@ -150,9 +153,9 @@ export function BookingFlow() {
 
               {/* STEP 1 — date */}
               {step === 1 && court && (
-                <Step title="Pick a date" subtitle={`Booking ${court.name}`}>
+                <Step title={t("Pick a date")} subtitle={t("Booking {name}", { name: court.name })}>
                   <div className="no-scrollbar -mx-1 flex gap-2.5 overflow-x-auto px-1 pb-2">
-                    {DAYS.map((d) => {
+                    {days.map((d) => {
                       const active = d.value === date;
                       return (
                         <button
@@ -173,22 +176,22 @@ export function BookingFlow() {
                       );
                     })}
                   </div>
-                  <NavRow onBack={() => go(0)} onNext={() => go(2)} nextLabel="Choose time" />
+                  <NavRow onBack={() => go(0)} onNext={() => go(2)} nextLabel={t("Choose time")} />
                 </Step>
               )}
 
               {/* STEP 2 — time */}
               {step === 2 && court && (
-                <Step title="Pick a time" subtitle={prettyDate(date)}>
+                <Step title={t("Pick a time")} subtitle={prettyDate(date, locale)}>
                   <div className="mb-5 flex gap-4 text-xs text-ink-soft">
                     <span className="flex items-center gap-1.5">
-                      <span className="size-2.5 rounded-full bg-paper ring-1 ring-line" /> Off-peak
+                      <span className="size-2.5 rounded-full bg-paper ring-1 ring-line" /> {t("Off-peak")}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="size-2.5 rounded-full bg-turf" /> Peak
+                      <span className="size-2.5 rounded-full bg-turf" /> {t("Peak")}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="size-2.5 rounded-full bg-canvas-2" /> Booked
+                      <span className="size-2.5 rounded-full bg-canvas-2" /> {t("Booked")}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
@@ -209,9 +212,9 @@ export function BookingFlow() {
                                 : "border-line bg-paper hover:border-turf hover:-translate-y-0.5"
                           }`}
                         >
-                          {formatTime(slot)}
+                          {formatTime(slot, locale)}
                           {!isTaken && peak && !active && (
-                            <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-turf" />
+                            <span className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-turf" />
                           )}
                         </button>
                       );
@@ -221,33 +224,34 @@ export function BookingFlow() {
                     onBack={() => go(1)}
                     onNext={() => go(3)}
                     nextDisabled={!time}
-                    nextLabel="Add details"
+                    nextLabel={t("Add details")}
                   />
                 </Step>
               )}
 
               {/* STEP 3 — details */}
               {step === 3 && court && (
-                <Step title="Your details" subtitle="Who's the booking under?">
+                <Step title={t("Your details")} subtitle={t("Who's the booking under?")}>
                   <div className="grid max-w-lg gap-5">
-                    <Field label="Full name">
+                    <Field label={t("Full name")}>
                       <input
                         value={details.name}
                         onChange={(e) => setDetails({ ...details, name: e.target.value })}
-                        placeholder="e.g. Omar Hassan"
+                        placeholder={t("e.g. Omar Hassan")}
                         className="input"
                       />
                     </Field>
-                    <Field label="Phone number">
+                    <Field label={t("Phone number")}>
                       <input
                         value={details.phone}
-                        onChange={(e) => setDetails({ ...details, phone: e.target.value })}
+                        onChange={(e) => setDetails({ ...details, phone: toLatinDigits(e.target.value) })}
                         placeholder="+20 1XX XXX XXXX"
                         inputMode="tel"
-                        className="input"
+                        dir="ltr"
+                        className="input rtl:text-right"
                       />
                     </Field>
-                    <Field label="Players">
+                    <Field label={t("Players")}>
                       <div className="flex gap-2">
                         {(court.sport === "padel" ? [2, 3, 4] : [6, 8, 10]).map((n) => (
                           <button
@@ -269,20 +273,20 @@ export function BookingFlow() {
                     onBack={() => go(2)}
                     onNext={() => go(4)}
                     nextDisabled={!canDetails}
-                    nextLabel="Continue to payment"
+                    nextLabel={t("Continue to payment")}
                   />
                 </Step>
               )}
 
               {/* STEP 4 — payment */}
               {step === 4 && court && (
-                <Step title="Payment" subtitle="Secure checkout · demo mode">
+                <Step title={t("Payment")} subtitle={t("Secure checkout · demo mode")}>
                   <div className="grid max-w-lg gap-5">
                     <div className="rounded-xl border border-turf/30 bg-turf/5 px-4 py-3 text-xs text-ink-soft">
-                      This is a demo — no real card is charged. Try{" "}
-                      <span className="font-medium text-ink">4242 4242 4242 4242</span>.
+                      {t("This is a demo — no real card is charged. Try")}{" "}
+                      <span dir="ltr" className="inline-block font-medium text-ink">4242 4242 4242 4242</span>.
                     </div>
-                    <Field label="Card number">
+                    <Field label={t("Card number")}>
                       <input
                         value={card.number}
                         onChange={(e) =>
@@ -291,10 +295,11 @@ export function BookingFlow() {
                         placeholder="4242 4242 4242 4242"
                         inputMode="numeric"
                         maxLength={19}
-                        className="input"
+                        dir="ltr"
+                        className="input rtl:text-right"
                       />
                     </Field>
-                    <Field label="Name on card">
+                    <Field label={t("Name on card")}>
                       <input
                         value={card.name}
                         onChange={(e) => setCard({ ...card, name: e.target.value })}
@@ -303,7 +308,7 @@ export function BookingFlow() {
                       />
                     </Field>
                     <div className="grid grid-cols-2 gap-4">
-                      <Field label="Expiry">
+                      <Field label={t("Expiry")}>
                         <input
                           value={card.expiry}
                           onChange={(e) =>
@@ -311,18 +316,20 @@ export function BookingFlow() {
                           }
                           placeholder="MM/YY"
                           maxLength={5}
-                          className="input"
+                          dir="ltr"
+                          className="input rtl:text-right"
                         />
                       </Field>
-                      <Field label="CVC">
+                      <Field label={t("CVC")}>
                         <input
                           value={card.cvc}
                           onChange={(e) =>
-                            setCard({ ...card, cvc: e.target.value.replace(/\D/g, "").slice(0, 4) })
+                            setCard({ ...card, cvc: toLatinDigits(e.target.value).replace(/\D/g, "").slice(0, 4) })
                           }
                           placeholder="123"
                           inputMode="numeric"
-                          className="input"
+                          dir="ltr"
+                          className="input rtl:text-right"
                         />
                       </Field>
                     </div>
@@ -333,7 +340,7 @@ export function BookingFlow() {
                       onClick={() => go(3)}
                       className="rounded-full border border-ink/20 px-6 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-canvas"
                     >
-                      Back
+                      {t("Back")}
                     </button>
                     <button
                       onClick={confirmPayment}
@@ -342,11 +349,11 @@ export function BookingFlow() {
                     >
                       {processing ? (
                         <>
-                          <Spinner /> Processing…
+                          <Spinner /> {t("Processing…")}
                         </>
                       ) : (
                         <>
-                          Pay {price} EGP <ArrowIcon />
+                          {t("Pay {price} EGP", { price })} <ArrowIcon />
                         </>
                       )}
                     </button>
@@ -413,13 +420,14 @@ function NavRow({
   nextDisabled?: boolean;
   nextLabel: string;
 }) {
+  const { t } = useI18n();
   return (
     <div className="mt-10 flex items-center gap-3">
       <button
         onClick={onBack}
         className="rounded-full border border-ink/20 px-6 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-canvas"
       >
-        Back
+        {t("Back")}
       </button>
       <button
         onClick={onNext}
@@ -440,13 +448,14 @@ function SummaryRail({
   players,
   step,
 }: {
-  court: ReturnType<typeof getCourt>;
+  court: Court | undefined;
   date: string;
   time: string;
   price: number;
   players: number;
   step: number;
 }) {
+  const { t, locale } = useI18n();
   return (
     <aside className="lg:sticky lg:top-28 lg:self-start">
       <div className="overflow-hidden rounded-3xl border border-line bg-paper">
@@ -456,43 +465,42 @@ function SummaryRail({
             <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/80 to-transparent" />
             <div className="absolute bottom-0 p-5 text-white">
               <span className="text-[0.65rem] uppercase tracking-wider text-turf-bright">
-                {court.sport}
+                {t(court.sport)}
               </span>
               <h3 className="font-display text-xl">{court.name}</h3>
             </div>
           </div>
         ) : (
           <div className="grid h-36 place-items-center bg-canvas-2 text-sm text-ink-soft">
-            Select a court to begin
+            {t("Select a court to begin")}
           </div>
         )}
 
         <div className="space-y-4 p-6">
-          <SummaryRow label="Date" value={step >= 1 ? prettyDate(date) : "—"} />
-          <SummaryRow label="Time" value={time ? formatTime(time) : "—"} />
+          <SummaryRow label={t("Date")} value={step >= 1 ? prettyDate(date, locale) : "—"} />
+          <SummaryRow label={t("Time")} value={time ? formatTime(time, locale) : "—"} />
           <SummaryRow
-            label="Duration"
-            value={court ? `${court.slotMinutes} min` : "—"}
+            label={t("Duration")}
+            value={court ? t("{n} min", { n: court.slotMinutes }) : "—"}
           />
-          <SummaryRow label="Players" value={step >= 3 ? `${players}` : "—"} />
+          <SummaryRow label={t("Players")} value={step >= 3 ? `${players}` : "—"} />
 
           <div className="mt-2 flex items-baseline justify-between border-t border-line pt-4">
-            <span className="text-sm text-ink-soft">Total</span>
+            <span className="text-sm text-ink-soft">{t("Total")}</span>
             <span className="font-display text-2xl">
               {price ? `${price}` : "—"}
-              {price ? <span className="ml-1 text-sm text-ink-soft">EGP</span> : null}
+              {price ? <span className="ms-1 text-sm text-ink-soft">{t("EGP")}</span> : null}
             </span>
           </div>
           {time && (
             <p className="text-xs text-ink-soft">
-              {isPeak(time) ? "Peak rate applied (5–11 PM)." : "Off-peak rate."}
+              {isPeak(time) ? t("Peak rate applied (5–11 PM).") : t("Off-peak rate.")}
             </p>
           )}
         </div>
       </div>
       <p className="mt-4 px-2 text-xs leading-relaxed text-ink-soft">
-        Free cancellation up to 6 hours before your slot. Bookings are saved to this
-        device for the demo.
+        {t("Free cancellation up to 6 hours before your slot. Bookings are saved to this device for the demo.")}
       </p>
     </aside>
   );
@@ -508,6 +516,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 }
 
 function Confirmation({ booking }: { booking: Booking }) {
+  const { t, locale } = useI18n();
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -537,16 +546,18 @@ function Confirmation({ booking }: { booking: Booking }) {
         </span>
       </motion.div>
 
-      <p className="eyebrow mt-8 text-turf">Booking confirmed</p>
+      <p className="eyebrow mt-8 text-turf">{t("Booking confirmed")}</p>
       <h1 className="font-display mt-3 text-4xl tracking-tight sm:text-5xl">
-        You&apos;re on court.
+        {t("You're on court.")}
       </h1>
       <p className="mt-4 text-ink-soft">
-        See you at PadeX, {booking.name.split(" ")[0]}. A confirmation has been sent to{" "}
-        {booking.phone}.
+        {t("See you at PadeX, {name}. A confirmation has been sent to", {
+          name: booking.name.split(" ")[0],
+        })}{" "}
+        <bdi dir="ltr">{booking.phone}</bdi>.
       </p>
 
-      <div className="mt-10 overflow-hidden rounded-3xl border border-line bg-paper text-left">
+      <div className="mt-10 overflow-hidden rounded-3xl border border-line bg-paper text-start">
         <div className="flex items-center justify-between border-b border-dashed border-line bg-navy px-6 py-4 text-canvas">
           <span className="font-display text-lg">PadeX Club</span>
           <span className="text-xs uppercase tracking-wider text-white/60">
@@ -554,12 +565,12 @@ function Confirmation({ booking }: { booking: Booking }) {
           </span>
         </div>
         <div className="grid grid-cols-2 gap-y-5 p-6">
-          <Ticket label="Court" value={booking.courtName} />
-          <Ticket label="Players" value={`${booking.players}`} />
-          <Ticket label="Date" value={prettyDate(booking.date)} />
-          <Ticket label="Time" value={formatTime(booking.time)} />
-          <Ticket label="Duration" value={`${booking.durationMinutes} min`} />
-          <Ticket label="Paid" value={`${booking.price} EGP`} />
+          <Ticket label={t("Court")} value={booking.courtName} />
+          <Ticket label={t("Players")} value={`${booking.players}`} />
+          <Ticket label={t("Date")} value={prettyDate(booking.date, locale)} />
+          <Ticket label={t("Time")} value={formatTime(booking.time, locale)} />
+          <Ticket label={t("Duration")} value={t("{n} min", { n: booking.durationMinutes })} />
+          <Ticket label={t("Paid")} value={t("{n} EGP", { n: booking.price })} />
         </div>
       </div>
 
@@ -568,13 +579,13 @@ function Confirmation({ booking }: { booking: Booking }) {
           href="/"
           className="rounded-full border border-ink/20 px-6 py-3.5 text-sm font-medium transition-colors hover:bg-ink hover:text-canvas"
         >
-          Back home
+          {t("Back home")}
         </Link>
         <button
           onClick={() => window.location.reload()}
           className="group inline-flex items-center gap-2 rounded-full bg-turf px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-turf-bright"
         >
-          Book another <ArrowIcon />
+          {t("Book another")} <ArrowIcon />
         </button>
       </div>
     </motion.div>
@@ -598,14 +609,14 @@ function Spinner() {
 
 /* ---- formatters ----------------------------------------------- */
 function formatCard(v: string) {
-  return v
+  return toLatinDigits(v)
     .replace(/\D/g, "")
     .slice(0, 16)
     .replace(/(.{4})/g, "$1 ")
     .trim();
 }
 function formatExpiry(v: string) {
-  const digits = v.replace(/\D/g, "").slice(0, 4);
+  const digits = toLatinDigits(v).replace(/\D/g, "").slice(0, 4);
   if (digits.length <= 2) return digits;
   return `${digits.slice(0, 2)}/${digits.slice(2)}`;
 }

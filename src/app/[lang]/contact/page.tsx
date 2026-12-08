@@ -1,32 +1,33 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/motion-primitives";
 import { Section, Button, ArrowIcon } from "@/components/ui";
-import { CLUB } from "@/lib/data";
+import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Contact & Find Us",
-  description:
-    "Find PadeX Club in El Sheikh Zayed. Call, message on WhatsApp, or just walk in — open daily until 2 AM.",
-};
+export const generateMetadata = pageMetadata(
+  "/contact",
+  "Contact & Find Us",
+  "Find PadeX Club in El Sheikh Zayed. Call, message on WhatsApp, or just walk in — open daily until 2 AM.",
+);
 
 const HOURS = [
   { day: "Monday – Thursday", time: "8:00 AM – 2:00 AM" },
   { day: "Friday", time: "7:00 AM – 2:00 AM" },
   { day: "Saturday – Sunday", time: "8:00 AM – 2:00 AM" },
-];
+] as const;
 
-export default function ContactPage() {
+export default async function ContactPage({ params }: LangProps) {
+  const { t, CLUB } = await pageI18n(params);
+
   return (
     <>
       <PageHeader
-        eyebrow="Contact & find us"
+        eyebrow={t("Contact & find us")}
         title={
           <>
-            Let&apos;s get you <span className="italic text-turf-bright">on court.</span>
+            {t("Let's get you")} <span className="italic text-turf-bright">{t("on court.")}</span>
           </>
         }
-        intro="Booking is fastest online, but we're always a call or a message away. The desk is staffed every hour we're open."
+        intro={t("Booking is fastest online, but we're always a call or a message away. The desk is staffed every hour we're open.")}
       />
 
       <Section className="py-20 lg:py-28">
@@ -36,16 +37,16 @@ export default function ContactPage() {
             <Reveal>
               <div className="space-y-10">
                 <ContactBlock
-                  label="Call or WhatsApp"
+                  label={t("Call or WhatsApp")}
                   value={CLUB.phone}
                   href={CLUB.phoneHref}
-                  cta="Message on WhatsApp"
+                  cta={t("Message on WhatsApp")}
                   ctaHref={CLUB.whatsapp}
                 />
-                <ContactBlock label="Email" value={CLUB.email} href={`mailto:${CLUB.email}`} />
+                <ContactBlock label={t("Email")} value={CLUB.email} href={`mailto:${CLUB.email}`} />
 
                 <div>
-                  <p className="eyebrow text-ink-soft">Where</p>
+                  <p className="eyebrow text-ink-soft">{t("Where")}</p>
                   <address className="font-display mt-3 text-2xl not-italic leading-snug">
                     {CLUB.addressLines.map((line) => (
                       <span key={line} className="block">
@@ -56,7 +57,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <p className="eyebrow text-ink-soft">Follow</p>
+                  <p className="eyebrow text-ink-soft">{t("Follow")}</p>
                   <div className="mt-3 flex gap-4">
                     <a
                       href={CLUB.instagram}
@@ -64,7 +65,7 @@ export default function ContactPage() {
                       rel="noreferrer"
                       className="link-underline font-display text-xl hover:text-turf"
                     >
-                      Instagram
+                      {t("Instagram")}
                     </a>
                     <a
                       href={CLUB.facebook}
@@ -72,7 +73,7 @@ export default function ContactPage() {
                       rel="noreferrer"
                       className="link-underline font-display text-xl hover:text-turf"
                     >
-                      Facebook
+                      {t("Facebook")}
                     </a>
                   </div>
                 </div>
@@ -85,15 +86,15 @@ export default function ContactPage() {
             <Reveal delay={0.1}>
               <div className="overflow-hidden rounded-3xl border border-line bg-paper">
                 <div className="border-b border-line p-7">
-                  <p className="eyebrow text-ink-soft">Opening hours</p>
+                  <p className="eyebrow text-ink-soft">{t("Opening hours")}</p>
                   <ul className="mt-5 space-y-3">
                     {HOURS.map((h) => (
                       <li
                         key={h.day}
                         className="flex items-center justify-between border-b border-line/60 pb-3 last:border-0 last:pb-0"
                       >
-                        <span className="text-ink-soft">{h.day}</span>
-                        <span className="font-display text-lg">{h.time}</span>
+                        <span className="text-ink-soft">{t(h.day)}</span>
+                        <span className="font-display text-lg">{t(h.time)}</span>
                       </li>
                     ))}
                   </ul>
@@ -115,7 +116,7 @@ export default function ContactPage() {
                       rel="noreferrer"
                       className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm transition-colors hover:bg-white hover:text-navy"
                     >
-                      Open in Maps <ArrowIcon />
+                      {t("Open in Maps")} <ArrowIcon />
                     </a>
                   </div>
                 </div>
@@ -125,13 +126,13 @@ export default function ContactPage() {
             <Reveal delay={0.15}>
               <div className="mt-8 flex flex-col items-start gap-4 rounded-3xl border border-turf/30 bg-turf/5 p-7 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h3 className="font-display text-xl">Rather just book?</h3>
+                  <h3 className="font-display text-xl">{t("Rather just book?")}</h3>
                   <p className="mt-1 text-sm text-ink-soft">
-                    Pick a court and time in under a minute.
+                    {t("Pick a court and time in under a minute.")}
                   </p>
                 </div>
                 <Button href="/book" variant="turf">
-                  Book a court <ArrowIcon />
+                  {t("Book a court")} <ArrowIcon />
                 </Button>
               </div>
             </Reveal>
@@ -159,7 +160,7 @@ function ContactBlock({
     <div>
       <p className="eyebrow text-ink-soft">{label}</p>
       <a href={href} className="font-display mt-3 block text-2xl hover:text-turf">
-        {value}
+        <bdi dir="ltr">{value}</bdi>
       </a>
       {cta && ctaHref && (
         <a

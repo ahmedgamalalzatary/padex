@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import type { ReactNode } from "react";
 
 /* Eyebrow label -------------------------------------------------- */
@@ -71,7 +71,7 @@ export function ArrowIcon({ className = "" }: { className?: string }) {
     <svg
       viewBox="0 0 24 24"
       fill="none"
-      className={`size-4 transition-transform duration-300 group-hover:translate-x-1 ${className}`}
+      className={`size-4 transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 ${className}`}
       aria-hidden
     >
       <path

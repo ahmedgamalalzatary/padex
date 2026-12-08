@@ -1,10 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useI18n } from "@/i18n/client";
 
 export const STEPS = ["Court", "Date", "Time", "Details", "Payment"] as const;
 
 export function Stepper({ current }: { current: number }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center gap-2 sm:gap-3">
       {STEPS.map((label, i) => {
@@ -41,13 +43,13 @@ export function Stepper({ current }: { current: number }) {
                   active ? "text-ink" : "text-ink-soft"
                 }`}
               >
-                {label}
+                {t(label)}
               </span>
             </div>
             {i < STEPS.length - 1 && (
               <div className="relative h-px flex-1 bg-line">
                 <motion.div
-                  className="absolute inset-y-0 left-0 bg-turf"
+                  className="absolute inset-y-0 start-0 bg-turf"
                   initial={false}
                   animate={{ width: done ? "100%" : "0%" }}
                   transition={{ duration: 0.4 }}
