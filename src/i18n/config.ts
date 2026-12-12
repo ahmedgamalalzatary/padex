@@ -5,7 +5,7 @@ export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
 }
 
-/* English lives at the root (/courts), Arabic under /ar (/ar/courts). */
+/* English lives at the root (/stations), Arabic under /ar (/ar/stations). */
 export function localePath(locale: Locale, path: string): string {
   if (locale === "en") return path;
   return path === "/" ? `/${locale}` : `/${locale}${path}`;

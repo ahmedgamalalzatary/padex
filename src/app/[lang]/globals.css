@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 /* ----------------------------------------------------------------
-   PadeX Club — Design Tokens
-   Brand: deep navy + turf green + white, on a warm ivory canvas.
-   Aesthetic: editorial members-club luxury.
+   GG Lounge — Design Tokens
+   Brand: midnight indigo + electric violet, on a cool light canvas.
+   Aesthetic: neon-lit gaming lounge.
 ------------------------------------------------------------------ */
 
 :root {
-  --canvas: #f4f2ea; /* warm ivory page */
-  --canvas-2: #ece8dc; /* sand panel */
-  --paper: #faf9f4; /* card surface */
-  --ink: #0c1a33; /* deep navy ink (text) */
-  --ink-soft: #41506b; /* muted navy text */
-  --navy: #0a1f44; /* brand navy */
-  --navy-deep: #061026; /* darkest navy */
-  --turf: #2c8a3d; /* deep court green */
-  --turf-bright: #57c23a; /* vivid turf accent */
-  --line: rgba(12, 26, 51, 0.14); /* hairlines */
-  --line-strong: rgba(12, 26, 51, 0.28);
+  --canvas: #eef0f7; /* cool light page */
+  --canvas-2: #e1e4f0; /* panel */
+  --paper: #f8f9fd; /* card surface */
+  --ink: #0b0d1c; /* near-black ink (text) */
+  --ink-soft: #4a4f6a; /* muted text */
+  --night: #110d2b; /* brand midnight indigo */
+  --night-deep: #08061a; /* darkest midnight */
+  --neon: #5137f5; /* electric violet */
+  --neon-bright: #8f80ff; /* glowing violet accent */
+  --line: rgba(11, 13, 28, 0.13); /* hairlines */
+  --line-strong: rgba(11, 13, 28, 0.26);
 }
 
 @theme inline {
@@ -26,13 +26,13 @@
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
-  --color-navy: var(--navy);
-  --color-navy-deep: var(--navy-deep);
-  --color-turf: var(--turf);
-  --color-turf-bright: var(--turf-bright);
+  --color-night: var(--night);
+  --color-night-deep: var(--night-deep);
+  --color-neon: var(--neon);
+  --color-neon-bright: var(--neon-bright);
   --color-line: var(--line);
 
-  --font-display: var(--font-fraunces);
+  --font-display: var(--font-chakra);
   --font-sans: var(--font-geist-sans);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -59,13 +59,13 @@ body {
 }
 
 ::selection {
-  background: var(--turf-bright);
-  color: var(--navy-deep);
+  background: var(--neon-bright);
+  color: var(--night-deep);
 }
 
 /* Display headings ------------------------------------------------ */
 .font-display {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-optical-sizing: auto;
 }
 
@@ -110,8 +110,8 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Court-line motif — thin painted lines used as decoration */
-.court-grid {
+/* Pixel-grid motif — thin painted lines used as decoration */
+.pixel-grid {
   background-image: linear-gradient(var(--line) 1px, transparent 1px),
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 64px 64px;
@@ -135,7 +135,7 @@ body {
   background-size: 100% 1px;
 }
 
-/* Draw-in court line (used with whileInView) */
+/* Draw-in line (used with whileInView) */
 .draw-line {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -153,7 +153,7 @@ html[lang="ar"] .eyebrow {
   font-family: var(--font-plex-arabic), var(--font-geist-sans), system-ui, sans-serif;
 }
 html[lang="ar"] .font-display {
-  font-family: var(--font-el-messiri), var(--font-fraunces), Georgia, serif;
+  font-family: var(--font-reem-kufi), var(--font-chakra), sans-serif;
 }
 html[lang="ar"] .eyebrow {
   font-size: 0.85rem;
@@ -193,8 +193,8 @@ html[dir="rtl"] .link-underline {
 }
 .input:focus {
   outline: none;
-  border-color: var(--turf);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--turf) 18%, transparent);
+  border-color: var(--neon);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 18%, transparent);
 }
 
 /* Hide scrollbar for horizontal rails */

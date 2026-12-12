@@ -14,15 +14,15 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden bg-navy pt-32 pb-16 text-canvas lg:pt-40 lg:pb-24">
-      <div className="court-grid absolute inset-0 opacity-[0.07]" aria-hidden />
+    <section className="relative overflow-hidden bg-night pt-32 pb-16 text-canvas lg:pt-40 lg:pb-24">
+      <div className="pixel-grid absolute inset-0 opacity-[0.07]" aria-hidden />
       <div
-        className="pointer-events-none absolute -top-24 end-10 size-80 rounded-full bg-turf/20 blur-[120px]"
+        className="pointer-events-none absolute -top-24 end-10 size-80 rounded-full bg-neon/20 blur-[120px]"
         aria-hidden
       />
       <Section className="relative">
         <Reveal>
-          <Eyebrow className="text-turf-bright">{eyebrow}</Eyebrow>
+          <Eyebrow className="text-neon-bright">{eyebrow}</Eyebrow>
         </Reveal>
         <Reveal delay={0.08}>
           <h1 className="font-display mt-5 display-lg max-w-4xl font-light">{title}</h1>

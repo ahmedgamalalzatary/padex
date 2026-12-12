@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { El_Messiri, Fraunces, Geist, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Chakra_Petch, Geist, IBM_Plex_Sans_Arabic, Reem_Kufi } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -13,11 +13,12 @@ const geistSans = Geist({
   display: "swap",
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const chakra = Chakra_Petch({
+  variable: "--font-chakra",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
-  axes: ["SOFT", "WONK", "opsz"],
 });
 
 /* No metric-adjusted fallback: it would swallow the Latin text meant for the fonts above. */
@@ -30,8 +31,8 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   preload: false,
 });
 
-const elMessiri = El_Messiri({
-  variable: "--font-el-messiri",
+const reemKufi = Reem_Kufi({
+  variable: "--font-reem-kufi",
   subsets: ["arabic"],
   display: "swap",
   adjustFontFallback: false,
@@ -47,27 +48,27 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LangProps): Promise<Metadata> {
   const { locale, t } = await pageI18n(params);
   return {
-    metadataBase: new URL("https://padexclub.example"),
+    metadataBase: new URL("https://gglounge.example"),
     title: {
-      default: t("PadeX Club — Newest Sports Community · El Sheikh Zayed"),
-      template: "%s · PadeX Club",
+      default: t("GG Lounge — PlayStation Lounge · El Sheikh Zayed"),
+      template: "%s · GG Lounge",
     },
     description: t(
-      "PadeX Club — the newest sports community in El Sheikh Zayed. Two premium padel courts and a football field. Coaching, leagues, lounge, and effortless online booking.",
+      "GG Lounge — the PlayStation lounge in El Sheikh Zayed. Solo pods, private rooms and an event arena. Book your hours online, join weekly tournaments.",
     ),
     keywords: [
-      "padel",
-      "padel Egypt",
+      "PlayStation",
+      "PS5",
+      "gaming lounge",
       "Sheikh Zayed",
-      "football court",
-      "PadeX Club",
-      "padel booking",
-      ...(locale === "ar" ? ["بادل", "بادل مصر", "الشيخ زايد", "حجز ملعب بادل"] : []),
+      "GG Lounge",
+      "PlayStation booking",
+      ...(locale === "ar" ? ["بلايستيشن", "بلايستيشن الشيخ زايد", "الشيخ زايد", "حجز بلايستيشن"] : []),
     ],
     openGraph: {
-      title: t("PadeX Club — Newest Sports Community"),
+      title: t("GG Lounge — PlayStation Lounge"),
       description: t(
-        "Two premium padel courts and a football field in El Sheikh Zayed. Book your game.",
+        "PS5 pods, private rooms and an event arena in El Sheikh Zayed. Book your hours.",
       ),
       type: "website",
       locale: locale === "ar" ? "ar_EG" : "en_US",
@@ -86,7 +87,7 @@ export default async function RootLayout({
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${fraunces.variable} ${plexArabic.variable} ${elMessiri.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${chakra.variable} ${plexArabic.variable} ${reemKufi.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning

@@ -2,8 +2,8 @@ import Image from "next/image";
 import { Link } from "@/i18n/client";
 import { Hero } from "@/components/home/hero";
 import { Marquee } from "@/components/marquee";
-import { CourtCard } from "@/components/court-card";
-import { CourtLineDivider } from "@/components/court-lines";
+import { StationCard } from "@/components/station-card";
+import { ControllerDivider } from "@/components/controller-lines";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion-primitives";
 import { Section, Eyebrow, Button, ArrowIcon, Pill } from "@/components/ui";
 import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
@@ -11,15 +11,15 @@ import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
 export const generateMetadata = pageMetadata("/");
 
 export default async function HomePage({ params }: LangProps) {
-  const { t, COURTS, FEATURES, PROGRAMS, MEMBERSHIPS, LOUNGE } = await pageI18n(params);
+  const { t, STATIONS, FEATURES, PROGRAMS, MEMBERSHIPS, LOUNGE } = await pageI18n(params);
 
   return (
     <>
       <Hero />
 
       {/* Marquee band */}
-      <div className="border-y border-line bg-navy py-6 text-canvas">
-        <Marquee items={[t("Padel"), t("Football"), t("Coaching"), t("Leagues"), t("Community")]} />
+      <div className="border-y border-line bg-night py-6 text-canvas">
+        <Marquee items={[t("PS5"), t("EA FC"), t("Tekken"), t("Fortnite"), t("Co-op"), t("Tournaments")]} />
       </div>
 
       {/* Intro statement */}
@@ -27,13 +27,13 @@ export default async function HomePage({ params }: LangProps) {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-3">
             <Reveal>
-              <Eyebrow>{t("The club")}</Eyebrow>
+              <Eyebrow>{t("The lounge")}</Eyebrow>
             </Reveal>
           </div>
           <div className="lg:col-span-9">
             <Reveal delay={0.1}>
               <p className="font-display text-2xl font-light leading-[1.3] tracking-tight sm:text-4xl lg:text-[2.75rem]">
-                {t("PadeX is El Sheikh Zayed's newest sports community — a place built around the")} <span className="italic text-turf">{t("click of the ball")}</span>{t(", the floodlit night, and the people you'll keep coming back to play with.")}
+                {t("GG Lounge is El Sheikh Zayed's PlayStation home — a place built around the")} <span className="italic text-neon">{t("last-minute winner")}</span>{t(", the neon-lit night, and the friends you'll keep coming back to play with.")}
               </p>
             </Reveal>
             <Reveal delay={0.2}>
@@ -42,17 +42,17 @@ export default async function HomePage({ params }: LangProps) {
                   {t("Our story")} <ArrowIcon />
                 </Button>
                 <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-                  {t("Two padel courts, one football field, a coaching academy, leagues, and a clubhouse café — all under one roof.")}
+                  {t("Solo pods, private couch rooms, an event arena, weekly tournaments and a snack bar — all under one roof.")}
                 </p>
               </div>
             </Reveal>
           </div>
         </div>
 
-        <CourtLineDivider className="mt-24" />
+        <ControllerDivider className="mt-24" />
       </Section>
 
-      {/* Courts */}
+      {/* Stations */}
       <Section className="py-12 lg:py-20">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
@@ -61,39 +61,39 @@ export default async function HomePage({ params }: LangProps) {
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md max-w-xl">
-                {t("Courts engineered for the love of the game.")}
+                {t("Stations built for every kind of session.")}
               </h2>
             </Reveal>
           </div>
           <Reveal delay={0.1}>
-            <Button href="/courts" variant="ghost">
-              {t("All courts")} <ArrowIcon />
+            <Button href="/stations" variant="ghost">
+              {t("All stations")} <ArrowIcon />
             </Button>
           </Reveal>
         </div>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {COURTS.map((court, i) => (
-            <CourtCard key={court.id} court={court} index={i} />
+          {STATIONS.map((station, i) => (
+            <StationCard key={station.id} station={station} index={i} />
           ))}
         </div>
       </Section>
 
-      {/* Why PadeX — features */}
-      <section className="relative mt-12 overflow-hidden bg-navy py-24 text-canvas lg:py-32">
-        <div className="court-grid absolute inset-0 opacity-[0.06]" aria-hidden />
+      {/* Why GG — features */}
+      <section className="relative mt-12 overflow-hidden bg-night py-24 text-canvas lg:py-32">
+        <div className="pixel-grid absolute inset-0 opacity-[0.06]" aria-hidden />
         <div
-          className="pointer-events-none absolute -start-32 top-1/3 size-96 rounded-full bg-turf/20 blur-[130px]"
+          className="pointer-events-none absolute -start-32 top-1/3 size-96 rounded-full bg-neon/20 blur-[130px]"
           aria-hidden
         />
         <Section>
           <div className="max-w-2xl">
             <Reveal>
-              <Eyebrow className="text-turf-bright">{t("Why PadeX")}</Eyebrow>
+              <Eyebrow className="text-neon-bright">{t("Why GG Lounge")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md">
-                {t("A serious club that never takes itself too seriously.")}
+                {t("Serious setups for people who play for fun.")}
               </h2>
             </Reveal>
           </div>
@@ -102,10 +102,10 @@ export default async function HomePage({ params }: LangProps) {
             {FEATURES.map((f) => (
               <StaggerItem
                 key={f.title}
-                className="group bg-navy p-8 transition-colors duration-500 hover:bg-navy-deep"
+                className="group bg-night p-8 transition-colors duration-500 hover:bg-night-deep"
               >
                 <div className="flex items-baseline gap-1">
-                  <span className="font-display text-5xl text-turf-bright">{f.metric}</span>
+                  <span className="font-display text-5xl text-neon-bright">{f.metric}</span>
                   <span className="text-sm text-white/50">{f.unit}</span>
                 </div>
                 <h3 className="font-display mt-6 text-xl">{f.title}</h3>
@@ -116,7 +116,7 @@ export default async function HomePage({ params }: LangProps) {
         </Section>
       </section>
 
-      {/* Academy + leagues teaser */}
+      {/* Tournaments teaser */}
       <Section className="py-24 lg:py-32">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal>
@@ -124,16 +124,16 @@ export default async function HomePage({ params }: LangProps) {
               <div className="overflow-hidden rounded-3xl">
                 <Image
                   src={PROGRAMS[0].image}
-                  alt={t("Padel coaching")}
+                  alt={t("Players at a tournament night")}
                   width={900}
                   height={1100}
                   className="aspect-[4/5] w-full object-cover"
                 />
               </div>
               <div className="absolute -bottom-6 -end-4 max-w-[14rem] rounded-2xl border border-line bg-paper p-5 shadow-xl sm:-end-6">
-                <p className="font-display text-3xl text-turf"><bdi dir="ltr">{t("+1.2k")}</bdi></p>
+                <p className="font-display text-3xl text-neon"><bdi dir="ltr">{t("900+")}</bdi></p>
                 <p className="mt-1 text-sm text-ink-soft">
-                  {t("players in our leagues & socials this season.")}
+                  {t("players in our tournaments this season.")}
                 </p>
               </div>
             </div>
@@ -141,16 +141,16 @@ export default async function HomePage({ params }: LangProps) {
 
           <div>
             <Reveal>
-              <Eyebrow>{t("Academy & leagues")}</Eyebrow>
+              <Eyebrow>{t("Tournaments & events")}</Eyebrow>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display mt-4 display-md">
-                {t("Get better. Compete. Belong.")}
+                {t("Play. Compete. Win.")}
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-6 max-w-md leading-relaxed text-ink-soft">
-                {t("From first-timers to the Night League ladder, there's always a next level at PadeX. Certified coaches, structured clinics, and weekly competition that keeps the club buzzing after dark.")}
+                {t("From casual FIFA nights to the monthly Showdown, there's always a bracket waiting at GG Lounge. Real prizes, a live leaderboard, and a crowd that keeps the lounge loud after dark.")}
               </p>
             </Reveal>
 
@@ -162,7 +162,7 @@ export default async function HomePage({ params }: LangProps) {
                       <h3 className="font-display text-lg">{p.name}</h3>
                       <p className="text-sm text-ink-soft">{p.level}</p>
                     </div>
-                    <span className="whitespace-nowrap text-sm font-medium text-turf">
+                    <span className="whitespace-nowrap text-sm font-medium text-neon">
                       {p.price}
                     </span>
                   </div>
@@ -172,8 +172,8 @@ export default async function HomePage({ params }: LangProps) {
 
             <Reveal delay={0.15}>
               <div className="mt-8">
-                <Button href="/academy" variant="solid">
-                  {t("Academy & leagues")} <ArrowIcon />
+                <Button href="/tournaments" variant="solid">
+                  {t("See tournaments")} <ArrowIcon />
                 </Button>
               </div>
             </Reveal>
@@ -186,16 +186,16 @@ export default async function HomePage({ params }: LangProps) {
         <div className="relative h-[60vh] min-h-[420px] w-full">
           <Image
             src={LOUNGE.image}
-            alt={t("The PadeX lounge")}
+            alt={t("The GG Lounge snack bar")}
             fill
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-navy-deep/90 via-navy-deep/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-night-deep/90 via-night-deep/60 to-transparent" />
           <Section className="relative flex h-full items-center">
             <div className="max-w-lg text-canvas">
               <Reveal>
-                <Eyebrow className="text-turf-bright">{t("Off the court")}</Eyebrow>
+                <Eyebrow className="text-neon-bright">{t("Between matches")}</Eyebrow>
               </Reveal>
               <Reveal delay={0.05}>
                 <h2 className="font-display mt-4 display-md">{LOUNGE.title}</h2>
@@ -206,7 +206,7 @@ export default async function HomePage({ params }: LangProps) {
               <Reveal delay={0.15}>
                 <div className="mt-7 flex flex-wrap gap-2">
                   {LOUNGE.items.map((i) => (
-                    <Pill key={i.name} tone="turf">
+                    <Pill key={i.name} tone="neon">
                       {i.name}
                     </Pill>
                   ))}
@@ -221,11 +221,11 @@ export default async function HomePage({ params }: LangProps) {
       <Section className="py-24 lg:py-32">
         <div className="flex flex-col items-center text-center">
           <Reveal>
-            <Eyebrow>{t("Membership")}</Eyebrow>
+            <Eyebrow>{t("Passes")}</Eyebrow>
           </Reveal>
           <Reveal delay={0.05}>
             <h2 className="font-display mt-4 display-md max-w-2xl">
-              {t("Play more, pay less, belong fully.")}
+              {t("Play more hours, pay less per hour.")}
             </h2>
           </Reveal>
         </div>
@@ -236,13 +236,13 @@ export default async function HomePage({ params }: LangProps) {
               <div
                 className={`flex h-full flex-col rounded-3xl border p-8 ${
                   m.featured
-                    ? "border-turf bg-navy text-canvas"
+                    ? "border-neon bg-night text-canvas"
                     : "border-line bg-paper"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-display text-2xl">{m.name}</h3>
-                  {m.featured && <Pill tone="turf">{t("Most popular")}</Pill>}
+                  {m.featured && <Pill tone="neon">{t("Most popular")}</Pill>}
                 </div>
                 <p
                   className={`mt-1 text-sm ${
@@ -262,7 +262,7 @@ export default async function HomePage({ params }: LangProps) {
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
                   {m.perks.slice(0, 4).map((perk) => (
                     <li key={perk} className="flex gap-2.5">
-                      <span className="mt-1 size-1.5 shrink-0 rounded-full bg-turf" />
+                      <span className="mt-1 size-1.5 shrink-0 rounded-full bg-neon" />
                       <span className={m.featured ? "text-white/80" : "text-ink-soft"}>
                         {perk}
                       </span>
@@ -272,7 +272,7 @@ export default async function HomePage({ params }: LangProps) {
                 <Link
                   href="/membership"
                   className={`mt-8 inline-flex items-center gap-2 text-sm font-medium ${
-                    m.featured ? "text-turf-bright" : "text-navy hover:text-turf"
+                    m.featured ? "text-neon-bright" : "text-night hover:text-neon"
                   }`}
                 >
                   {t("See plan")} <ArrowIcon />

@@ -4,16 +4,21 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { Court } from "@/lib/data";
+import type { Station } from "@/lib/data";
 import { Link, useI18n } from "@/i18n/client";
 import { toLatinDigits } from "@/i18n/config";
 import {
-  formatTime,
-  generateSlots,
-  getTakenSlots,
-  isPeak,
+  HOUR_OPTIONS,
+  allStartHours,
+  canStart,
+  earliestStart,
+  formatHour,
+  formatRange,
+  getTakenHours,
+  isPeakHour,
   newId,
   nextDays,
+  peakHoursIn,
   prettyDate,
   priceFor,
   saveBooking,
@@ -27,57 +32,72 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 type Details = { name: string; phone: string; players: number };
 
 export function BookingFlow() {
-  const { t, locale, COURTS } = useI18n();
+  const { t, locale, STATIONS } = useI18n();
   const [days] = useState(() => nextDays(14, locale));
-  const getCourt = (id: string) => COURTS.find((c) => c.id === id);
+  const getStation = (id: string) => STATIONS.find((s) => s.id === id);
   const params = useSearchParams();
-  const presetCourt = params.get("court");
+  const preset = params.get("station");
+  const presetStation = preset ? getStation(preset) : undefined;
 
-  const [step, setStep] = useState(presetCourt && getCourt(presetCourt) ? 1 : 0);
+  const [step, setStep] = useState(presetStation ? 1 : 0);
   const [dir, setDir] = useState(1);
-  const [courtId, setCourtId] = useState(presetCourt ?? "");
+  const [stationId, setStationId] = useState(presetStation?.id ?? "");
   const [date, setDate] = useState(days[0].value);
-  const [time, setTime] = useState("");
-  const [details, setDetails] = useState<Details>({ name: "", phone: "", players: 2 });
+  const [hours, setHours] = useState(2);
+  const [startHour, setStartHour] = useState<number | null>(null);
+  const [details, setDetails] = useState<Details>({
+    name: "",
+    phone: "",
+    players: presetStation?.playerOptions[0] ?? 1,
+  });
   const [card, setCard] = useState({ number: "", name: "", expiry: "", cvc: "" });
   const [processing, setProcessing] = useState(false);
   const [confirmed, setConfirmed] = useState<Booking | null>(null);
 
-  const court = getCourt(courtId);
-  const slots = useMemo(
-    () => (court ? generateSlots(court.slotMinutes) : []),
-    [court],
-  );
+  const station = getStation(stationId);
+  const starts = useMemo(() => allStartHours(), []);
   const taken = useMemo(
-    () => (court ? getTakenSlots(court.id, date, court.slotMinutes) : new Set<string>()),
-    [court, date],
+    () => (station ? getTakenHours(station.id, date) : new Set<number>()),
+    [station, date],
   );
+  const earliest = useMemo(() => earliestStart(date), [date]);
   const sign = locale === "ar" ? -1 : 1; // slide direction
-  const price = court && time ? priceFor(court, time) : 0;
+  const price = station && startHour !== null ? priceFor(station, startHour, hours) : 0;
 
   function go(next: number) {
     setDir(next > step ? 1 : -1);
     setStep(next);
   }
 
-  function pickCourt(id: string) {
-    setCourtId(id);
-    setTime("");
+  function pickStation(s: Station) {
+    setStationId(s.id);
+    setStartHour(null);
+    setDetails((d) => ({ ...d, players: s.playerOptions[0] }));
     go(1);
   }
 
+  function pickDate(value: string) {
+    setDate(value);
+    setStartHour(null);
+  }
+
+  function pickHours(n: number) {
+    setHours(n);
+    if (startHour !== null && !canStart(startHour, n, taken, earliest)) setStartHour(null);
+  }
+
   function confirmPayment() {
-    if (!court) return;
+    if (!station || startHour === null) return;
     setProcessing(true);
     setTimeout(() => {
       const booking: Booking = {
         id: newId(),
-        courtId: court.id,
-        courtName: court.name,
-        sport: court.sport,
+        stationId: station.id,
+        stationName: station.name,
+        kind: station.kind,
         date,
-        time,
-        durationMinutes: court.slotMinutes,
+        startHour,
+        hours,
         price,
         name: details.name,
         phone: details.phone,
@@ -116,32 +136,32 @@ export function BookingFlow() {
               exit={{ opacity: 0, x: sign * dir * -40 }}
               transition={{ duration: 0.4, ease: EASE }}
             >
-              {/* STEP 0 — court */}
+              {/* STEP 0 — station */}
               {step === 0 && (
-                <Step title={t("Choose your court")} subtitle={t("Where do you want to play?")}>
+                <Step title={t("Choose your station")} subtitle={t("Where do you want to play?")}>
                   <div className="grid gap-4 sm:grid-cols-3">
-                    {COURTS.map((c) => (
+                    {STATIONS.map((s) => (
                       <button
-                        key={c.id}
-                        onClick={() => pickCourt(c.id)}
-                        className="group relative overflow-hidden rounded-2xl border border-line text-start transition-all hover:-translate-y-1 hover:border-turf"
+                        key={s.id}
+                        onClick={() => pickStation(s)}
+                        className="group relative overflow-hidden rounded-2xl border border-line text-start transition-all hover:-translate-y-1 hover:border-neon"
                       >
                         <div className="relative aspect-[4/3]">
                           <Image
-                            src={c.image}
-                            alt={c.name}
+                            src={s.image}
+                            alt={s.name}
                             fill
                             sizes="(max-width:768px) 100vw, 33vw"
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/85 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-night-deep/90 to-transparent" />
                           <div className="absolute bottom-0 p-4">
-                            <span className="text-[0.65rem] uppercase tracking-wider text-turf-bright">
-                              {t(c.sport)}
+                            <span className="text-[0.65rem] uppercase tracking-wider text-white/75">
+                              {t(s.kind)}
                             </span>
-                            <h3 className="font-display text-lg text-white">{c.name}</h3>
+                            <h3 className="font-display text-lg text-white">{s.name}</h3>
                             <p className="text-xs text-white/60">
-                              {t("{n} min", { n: c.slotMinutes })} · {c.capacity}
+                              {t("{n} EGP / hr", { n: s.rate.offPeak })} · {s.capacity}
                             </p>
                           </div>
                         </div>
@@ -152,18 +172,18 @@ export function BookingFlow() {
               )}
 
               {/* STEP 1 — date */}
-              {step === 1 && court && (
-                <Step title={t("Pick a date")} subtitle={t("Booking {name}", { name: court.name })}>
+              {step === 1 && station && (
+                <Step title={t("Pick a date")} subtitle={t("Booking {name}", { name: station.name })}>
                   <div className="no-scrollbar -mx-1 flex gap-2.5 overflow-x-auto px-1 pb-2">
                     {days.map((d) => {
                       const active = d.value === date;
                       return (
                         <button
                           key={d.value}
-                          onClick={() => setDate(d.value)}
+                          onClick={() => pickDate(d.value)}
                           className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-2xl border px-4 py-4 transition-all ${
                             active
-                              ? "border-navy bg-navy text-canvas"
+                              ? "border-night bg-night text-canvas"
                               : "border-line bg-paper hover:border-ink/40"
                           }`}
                         >
@@ -180,57 +200,96 @@ export function BookingFlow() {
                 </Step>
               )}
 
-              {/* STEP 2 — time */}
-              {step === 2 && court && (
-                <Step title={t("Pick a time")} subtitle={prettyDate(date, locale)}>
-                  <div className="mb-5 flex gap-4 text-xs text-ink-soft">
-                    <span className="flex items-center gap-1.5">
-                      <span className="size-2.5 rounded-full bg-paper ring-1 ring-line" /> {t("Off-peak")}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="size-2.5 rounded-full bg-turf" /> {t("Peak")}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="size-2.5 rounded-full bg-canvas-2" /> {t("Booked")}
-                    </span>
+              {/* STEP 2 — hours + start time */}
+              {step === 2 && station && (
+                <Step title={t("Pick your hours")} subtitle={prettyDate(date, locale)}>
+                  <p className="mb-3 text-xs font-medium uppercase tracking-wider text-ink-soft">
+                    {t("How long?")}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {HOUR_OPTIONS.map((n) => (
+                      <button
+                        key={n}
+                        onClick={() => pickHours(n)}
+                        aria-pressed={hours === n}
+                        className={`min-w-[4.5rem] rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
+                          hours === n
+                            ? "border-neon bg-neon text-white"
+                            : "border-line bg-paper hover:border-ink/40"
+                        }`}
+                      >
+                        {n === 1 ? t("1 hour") : t("{n} hours", { n })}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="mt-8 mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs font-medium uppercase tracking-wider text-ink-soft">
+                      {t("Start time")}
+                    </p>
+                    <div className="flex gap-4 text-xs text-ink-soft">
+                      <span className="flex items-center gap-1.5">
+                        <span className="size-2.5 rounded-full bg-paper ring-1 ring-line" /> {t("Day rate")}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="size-2.5 rounded-full bg-neon" /> {t("Prime time")}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="size-2.5 rounded-full bg-canvas-2" /> {t("Booked")}
+                      </span>
+                    </div>
                   </div>
                   <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
-                    {slots.map((slot) => {
-                      const isTaken = taken.has(slot);
-                      const active = slot === time;
-                      const peak = isPeak(slot);
+                    {starts.map((h) => {
+                      const isTaken = taken.has(h);
+                      const available = canStart(h, hours, taken, earliest);
+                      const inSession =
+                        startHour !== null && h >= startHour && h < startHour + hours;
+                      const active = h === startHour;
                       return (
                         <button
-                          key={slot}
-                          disabled={isTaken}
-                          onClick={() => setTime(slot)}
+                          key={h}
+                          disabled={!available}
+                          onClick={() => setStartHour(h)}
                           className={`relative rounded-xl border py-3 text-sm font-medium transition-all ${
-                            isTaken
-                              ? "cursor-not-allowed border-transparent bg-canvas-2 text-ink-soft/40 line-through"
-                              : active
-                                ? "border-navy bg-navy text-canvas"
-                                : "border-line bg-paper hover:border-turf hover:-translate-y-0.5"
+                            active
+                              ? "border-night bg-night text-canvas"
+                              : inSession
+                                ? "border-neon/40 bg-neon/15 text-ink"
+                                : isTaken
+                                  ? "cursor-not-allowed border-transparent bg-canvas-2 text-ink-soft/40 line-through"
+                                  : !available
+                                    ? "cursor-not-allowed border-line/60 bg-paper text-ink-soft/40"
+                                    : "border-line bg-paper hover:border-neon hover:-translate-y-0.5"
                           }`}
                         >
-                          {formatTime(slot, locale)}
-                          {!isTaken && peak && !active && (
-                            <span className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-turf" />
+                          {formatHour(h, locale)}
+                          {!isTaken && isPeakHour(h) && !active && (
+                            <span className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-neon" />
                           )}
                         </button>
                       );
                     })}
                   </div>
+                  {startHour !== null && (
+                    <p className="mt-5 text-sm text-ink-soft">
+                      {t("Your session")}:{" "}
+                      <span className="font-medium text-ink">
+                        {formatRange(startHour, hours, locale)}
+                      </span>
+                    </p>
+                  )}
                   <NavRow
                     onBack={() => go(1)}
                     onNext={() => go(3)}
-                    nextDisabled={!time}
+                    nextDisabled={startHour === null}
                     nextLabel={t("Add details")}
                   />
                 </Step>
               )}
 
               {/* STEP 3 — details */}
-              {step === 3 && court && (
+              {step === 3 && station && (
                 <Step title={t("Your details")} subtitle={t("Who's the booking under?")}>
                   <div className="grid max-w-lg gap-5">
                     <Field label={t("Full name")}>
@@ -253,13 +312,13 @@ export function BookingFlow() {
                     </Field>
                     <Field label={t("Players")}>
                       <div className="flex gap-2">
-                        {(court.sport === "padel" ? [2, 3, 4] : [6, 8, 10]).map((n) => (
+                        {station.playerOptions.map((n) => (
                           <button
                             key={n}
                             onClick={() => setDetails({ ...details, players: n })}
                             className={`flex-1 rounded-xl border py-3 text-sm font-medium transition-colors ${
                               details.players === n
-                                ? "border-navy bg-navy text-canvas"
+                                ? "border-night bg-night text-canvas"
                                 : "border-line bg-paper hover:border-ink/40"
                             }`}
                           >
@@ -279,10 +338,10 @@ export function BookingFlow() {
               )}
 
               {/* STEP 4 — payment */}
-              {step === 4 && court && (
+              {step === 4 && station && (
                 <Step title={t("Payment")} subtitle={t("Secure checkout · demo mode")}>
                   <div className="grid max-w-lg gap-5">
-                    <div className="rounded-xl border border-turf/30 bg-turf/5 px-4 py-3 text-xs text-ink-soft">
+                    <div className="rounded-xl border border-neon/30 bg-neon/5 px-4 py-3 text-xs text-ink-soft">
                       {t("This is a demo — no real card is charged. Try")}{" "}
                       <span dir="ltr" className="inline-block font-medium text-ink">4242 4242 4242 4242</span>.
                     </div>
@@ -345,7 +404,7 @@ export function BookingFlow() {
                     <button
                       onClick={confirmPayment}
                       disabled={!canPay || processing}
-                      className="group inline-flex items-center gap-2 rounded-full bg-turf px-7 py-3.5 text-sm font-medium text-white transition-all hover:bg-turf-bright disabled:cursor-not-allowed disabled:opacity-40"
+                      className="group inline-flex items-center gap-2 rounded-full bg-neon px-7 py-3.5 text-sm font-medium text-white transition-all hover:bg-neon-bright disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {processing ? (
                         <>
@@ -367,9 +426,10 @@ export function BookingFlow() {
 
       {/* Summary rail */}
       <SummaryRail
-        court={court}
+        station={station}
         date={date}
-        time={time}
+        startHour={startHour}
+        hours={hours}
         price={price}
         players={details.players}
         step={step}
@@ -391,7 +451,7 @@ function Step({
 }) {
   return (
     <div>
-      <p className="eyebrow text-turf">{subtitle}</p>
+      <p className="eyebrow text-neon">{subtitle}</p>
       <h2 className="font-display mt-2 text-3xl tracking-tight sm:text-4xl">{title}</h2>
       <div className="mt-8">{children}</div>
     </div>
@@ -432,7 +492,7 @@ function NavRow({
       <button
         onClick={onNext}
         disabled={nextDisabled}
-        className="group inline-flex items-center gap-2 rounded-full bg-navy px-7 py-3.5 text-sm font-medium text-canvas transition-all hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-40"
+        className="group inline-flex items-center gap-2 rounded-full bg-night px-7 py-3.5 text-sm font-medium text-canvas transition-all hover:bg-night-deep disabled:cursor-not-allowed disabled:opacity-40"
       >
         {nextLabel} <ArrowIcon />
       </button>
@@ -441,47 +501,53 @@ function NavRow({
 }
 
 function SummaryRail({
-  court,
+  station,
   date,
-  time,
+  startHour,
+  hours,
   price,
   players,
   step,
 }: {
-  court: Court | undefined;
+  station: Station | undefined;
   date: string;
-  time: string;
+  startHour: number | null;
+  hours: number;
   price: number;
   players: number;
   step: number;
 }) {
   const { t, locale } = useI18n();
+  const peak = startHour !== null ? peakHoursIn(startHour, hours) : 0;
   return (
     <aside className="lg:sticky lg:top-28 lg:self-start">
       <div className="overflow-hidden rounded-3xl border border-line bg-paper">
-        {court ? (
+        {station ? (
           <div className="relative h-36">
-            <Image src={court.image} alt={court.name} fill className="object-cover" sizes="22rem" />
-            <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/80 to-transparent" />
+            <Image src={station.image} alt={station.name} fill className="object-cover" sizes="22rem" />
+            <div className="absolute inset-0 bg-gradient-to-t from-night-deep/85 to-transparent" />
             <div className="absolute bottom-0 p-5 text-white">
-              <span className="text-[0.65rem] uppercase tracking-wider text-turf-bright">
-                {t(court.sport)}
+              <span className="text-[0.65rem] uppercase tracking-wider text-white/75">
+                {t(station.kind)}
               </span>
-              <h3 className="font-display text-xl">{court.name}</h3>
+              <h3 className="font-display text-xl">{station.name}</h3>
             </div>
           </div>
         ) : (
           <div className="grid h-36 place-items-center bg-canvas-2 text-sm text-ink-soft">
-            {t("Select a court to begin")}
+            {t("Select a station to begin")}
           </div>
         )}
 
         <div className="space-y-4 p-6">
           <SummaryRow label={t("Date")} value={step >= 1 ? prettyDate(date, locale) : "—"} />
-          <SummaryRow label={t("Time")} value={time ? formatTime(time, locale) : "—"} />
+          <SummaryRow
+            label={t("Time")}
+            value={startHour !== null ? formatRange(startHour, hours, locale) : "—"}
+          />
           <SummaryRow
             label={t("Duration")}
-            value={court ? t("{n} min", { n: court.slotMinutes }) : "—"}
+            value={step >= 2 ? (hours === 1 ? t("1 hour") : t("{n} hours", { n: hours })) : "—"}
           />
           <SummaryRow label={t("Players")} value={step >= 3 ? `${players}` : "—"} />
 
@@ -492,15 +558,19 @@ function SummaryRail({
               {price ? <span className="ms-1 text-sm text-ink-soft">{t("EGP")}</span> : null}
             </span>
           </div>
-          {time && (
+          {startHour !== null && station && (
             <p className="text-xs text-ink-soft">
-              {isPeak(time) ? t("Peak rate applied (5–11 PM).") : t("Off-peak rate.")}
+              {peak === 0
+                ? t("Day rate: {rate} EGP / hr.", { rate: station.rate.offPeak })
+                : peak === hours
+                  ? t("Prime-time rate: {rate} EGP / hr (6 PM – midnight).", { rate: station.rate.peak })
+                  : t("{peak} of {hours} hours at prime-time rate (6 PM – midnight).", { peak, hours })}
             </p>
           )}
         </div>
       </div>
       <p className="mt-4 px-2 text-xs leading-relaxed text-ink-soft">
-        {t("Free cancellation up to 6 hours before your slot. Bookings are saved to this device for the demo.")}
+        {t("Free cancellation up to 3 hours before your session. Bookings are saved to this device for the demo.")}
       </p>
     </aside>
   );
@@ -508,9 +578,9 @@ function SummaryRail({
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between text-sm">
+    <div className="flex items-center justify-between gap-4 text-sm">
       <span className="text-ink-soft">{label}</span>
-      <span className="font-medium text-ink">{value}</span>
+      <span className="text-end font-medium text-ink">{value}</span>
     </div>
   );
 }
@@ -528,9 +598,9 @@ function Confirmation({ booking }: { booking: Booking }) {
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 0.15, type: "spring", stiffness: 200, damping: 14 }}
-        className="mx-auto grid size-20 place-items-center rounded-full bg-turf/10"
+        className="mx-auto grid size-20 place-items-center rounded-full bg-neon/10"
       >
-        <span className="grid size-14 place-items-center rounded-full bg-turf text-white">
+        <span className="grid size-14 place-items-center rounded-full bg-neon text-white">
           <svg viewBox="0 0 24 24" className="size-7" fill="none">
             <motion.path
               d="M5 12.5l4.5 4.5L19 7"
@@ -546,30 +616,33 @@ function Confirmation({ booking }: { booking: Booking }) {
         </span>
       </motion.div>
 
-      <p className="eyebrow mt-8 text-turf">{t("Booking confirmed")}</p>
+      <p className="eyebrow mt-8 text-neon">{t("Booking confirmed")}</p>
       <h1 className="font-display mt-3 text-4xl tracking-tight sm:text-5xl">
-        {t("You're on court.")}
+        {t("Game on.")}
       </h1>
       <p className="mt-4 text-ink-soft">
-        {t("See you at PadeX, {name}. A confirmation has been sent to", {
+        {t("See you at GG Lounge, {name}. Your ticket has been sent to", {
           name: booking.name.split(" ")[0],
         })}{" "}
         <bdi dir="ltr">{booking.phone}</bdi>.
       </p>
 
       <div className="mt-10 overflow-hidden rounded-3xl border border-line bg-paper text-start">
-        <div className="flex items-center justify-between border-b border-dashed border-line bg-navy px-6 py-4 text-canvas">
-          <span className="font-display text-lg">PadeX Club</span>
+        <div className="flex items-center justify-between border-b border-dashed border-line bg-night px-6 py-4 text-canvas">
+          <span className="font-display text-lg">GG Lounge</span>
           <span className="text-xs uppercase tracking-wider text-white/60">
             {booking.id}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-y-5 p-6">
-          <Ticket label={t("Court")} value={booking.courtName} />
+          <Ticket label={t("Station")} value={booking.stationName} />
           <Ticket label={t("Players")} value={`${booking.players}`} />
           <Ticket label={t("Date")} value={prettyDate(booking.date, locale)} />
-          <Ticket label={t("Time")} value={formatTime(booking.time, locale)} />
-          <Ticket label={t("Duration")} value={t("{n} min", { n: booking.durationMinutes })} />
+          <Ticket label={t("Time")} value={formatRange(booking.startHour, booking.hours, locale)} />
+          <Ticket
+            label={t("Duration")}
+            value={booking.hours === 1 ? t("1 hour") : t("{n} hours", { n: booking.hours })}
+          />
           <Ticket label={t("Paid")} value={t("{n} EGP", { n: booking.price })} />
         </div>
       </div>
@@ -583,7 +656,7 @@ function Confirmation({ booking }: { booking: Booking }) {
         </Link>
         <button
           onClick={() => window.location.reload()}
-          className="group inline-flex items-center gap-2 rounded-full bg-turf px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-turf-bright"
+          className="group inline-flex items-center gap-2 rounded-full bg-neon px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neon-bright"
         >
           {t("Book another")} <ArrowIcon />
         </button>

@@ -1,18 +1,20 @@
 /* ----------------------------------------------------------------
-   PadeX Club — booking engine (client-side, localStorage only)
+   GG Lounge — booking engine (client-side, localStorage only)
+   Times are whole hours after midnight of the booking day, so a
+   session can run past midnight (25 = 1 AM the next day).
 ------------------------------------------------------------------ */
 
 import type { Locale } from "@/i18n/config";
-import type { Court } from "./data";
+import { CLOSE_HOUR, OPEN_HOUR, PEAK_END, PEAK_START, type Station } from "./data";
 
 export type Booking = {
   id: string;
-  courtId: string;
-  courtName: string;
-  sport: Court["sport"];
+  stationId: string;
+  stationName: string;
+  kind: Station["kind"];
   date: string; // YYYY-MM-DD
-  time: string; // HH:mm
-  durationMinutes: number;
+  startHour: number;
+  hours: number;
   price: number;
   name: string;
   phone: string;
@@ -21,7 +23,9 @@ export type Booking = {
   paid: boolean;
 };
 
-const STORAGE_KEY = "padex.bookings.v1";
+export const HOUR_OPTIONS = [1, 2, 3, 4, 5];
+
+const STORAGE_KEY = "gglounge.bookings.v1";
 
 /* ---- persistence ---------------------------------------------- */
 
@@ -44,61 +48,79 @@ export function saveBooking(booking: Booking): void {
 
 /* ---- pricing --------------------------------------------------- */
 
-/* Peak hours: 17:00–23:00. Returns the price for a given court + time. */
-export function priceFor(court: Court, time: string): number {
-  const hour = parseInt(time.slice(0, 2), 10);
-  const isPeak = hour >= 17 && hour < 23;
-  const base: Record<string, { off: number; peak: number }> = {
-    "padel-a": { off: 400, peak: 650 },
-    "padel-b": { off: 350, peak: 550 },
-    football: { off: 450, peak: 700 },
-  };
-  const p = base[court.id] ?? { off: 400, peak: 600 };
-  return isPeak ? p.peak : p.off;
+export function isPeakHour(hour: number): boolean {
+  return hour >= PEAK_START && hour < PEAK_END;
 }
 
-export function isPeak(time: string): boolean {
-  const hour = parseInt(time.slice(0, 2), 10);
-  return hour >= 17 && hour < 23;
-}
-
-/* ---- slot generation ------------------------------------------ */
-
-/* Club runs 08:00 → 02:00. We expose slots from 08:00 to 23:30. */
-export function generateSlots(slotMinutes: number): string[] {
-  const slots: string[] = [];
-  const startMin = 8 * 60; // 08:00
-  const endMin = 24 * 60; // last start before close-ish
-  for (let m = startMin; m + slotMinutes <= endMin; m += slotMinutes) {
-    const h = Math.floor(m / 60);
-    const min = m % 60;
-    slots.push(`${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`);
+/* Each hour is charged at its own rate, so a 4–8 PM session mixes both. */
+export function priceFor(station: Station, startHour: number, hours: number): number {
+  let total = 0;
+  for (let h = startHour; h < startHour + hours; h++) {
+    total += isPeakHour(h) ? station.rate.peak : station.rate.offPeak;
   }
-  return slots;
+  return total;
 }
 
-/* Deterministic "already booked" slots so the grid looks alive,
+export function peakHoursIn(startHour: number, hours: number): number {
+  let n = 0;
+  for (let h = startHour; h < startHour + hours; h++) if (isPeakHour(h)) n++;
+  return n;
+}
+
+/* ---- availability --------------------------------------------- */
+
+/* Every start hour the lounge offers, regardless of length. */
+export function allStartHours(): number[] {
+  const out: number[] = [];
+  for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) out.push(h);
+  return out;
+}
+
+/* Deterministic "already booked" hours so the grid looks alive,
    combined with the user's real localStorage bookings. */
-function seededBooked(courtId: string, date: string, slots: string[]): Set<string> {
+function seededTaken(stationId: string, date: string): Set<number> {
   let seed = 0;
-  const key = `${courtId}-${date}`;
+  const key = `${stationId}-${date}`;
   for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
-  const taken = new Set<string>();
-  const count = 3 + (seed % 4); // 3–6 pre-booked slots
-  for (let i = 0; i < count; i++) {
+  const taken = new Set<number>();
+  const blocks = 2 + (seed % 3); // 2–4 bookings
+  const span = CLOSE_HOUR - OPEN_HOUR;
+  for (let i = 0; i < blocks; i++) {
     seed = (seed * 1103515245 + 12345) >>> 0;
-    taken.add(slots[seed % slots.length]);
+    const start = OPEN_HOUR + (seed % span);
+    const length = 1 + ((seed >>> 8) % 3); // 1–3 hours
+    for (let h = start; h < Math.min(start + length, CLOSE_HOUR); h++) taken.add(h);
   }
   return taken;
 }
 
-export function getTakenSlots(courtId: string, date: string, slotMinutes: number): Set<string> {
-  const slots = generateSlots(slotMinutes);
-  const taken = seededBooked(courtId, date, slots);
+export function getTakenHours(stationId: string, date: string): Set<number> {
+  const taken = seededTaken(stationId, date);
   for (const b of getBookings()) {
-    if (b.courtId === courtId && b.date === date) taken.add(b.time);
+    if (b.stationId === stationId && b.date === date) {
+      for (let h = b.startHour; h < b.startHour + b.hours; h++) taken.add(h);
+    }
   }
   return taken;
+}
+
+/* The first start hour still ahead: the next full hour today, opening time on later days. */
+export function earliestStart(date: string, now = new Date()): number {
+  if (date !== toISODate(now)) return OPEN_HOUR;
+  return Math.max(OPEN_HOUR, now.getHours() + 1);
+}
+
+/* A start works when it is not in the past, every hour of the session is free,
+   and it ends by closing. */
+export function canStart(
+  startHour: number,
+  hours: number,
+  taken: Set<number>,
+  earliest = OPEN_HOUR,
+): boolean {
+  if (startHour < earliest || startHour + hours > CLOSE_HOUR) return false;
+  for (let h = startHour; h < startHour + hours; h++) if (taken.has(h)) return false;
+  return true;
 }
 
 /* Arabic dates keep Latin digits, matching the prices and times. */
@@ -137,16 +159,21 @@ export function prettyDate(iso: string, locale: Locale): string {
   });
 }
 
-export function formatTime(time: string, locale: Locale): string {
-  const [h, m] = time.split(":").map(Number);
+/* 25 → "1:00 AM" */
+export function formatHour(hour: number, locale: Locale): string {
+  const h = hour % 24;
   const [am, pm] = locale === "ar" ? ["ص", "م"] : ["AM", "PM"];
   const period = h >= 12 ? pm : am;
   const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${String(m).padStart(2, "0")} ${period}`;
+  return `${hour12}:00 ${period}`;
+}
+
+export function formatRange(startHour: number, hours: number, locale: Locale): string {
+  return `${formatHour(startHour, locale)} – ${formatHour(startHour + hours, locale)}`;
 }
 
 export function newId(): string {
-  return `PX-${Date.now().toString(36).toUpperCase().slice(-5)}${Math.floor(
+  return `GG-${Date.now().toString(36).toUpperCase().slice(-5)}${Math.floor(
     Math.random() * 900 + 100,
   )}`;
 }

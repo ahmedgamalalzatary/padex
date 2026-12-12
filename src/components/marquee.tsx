@@ -26,7 +26,7 @@ export function Marquee({
             <span className="font-display whitespace-nowrap text-[clamp(2rem,6vw,5rem)] leading-none tracking-tight rtl:leading-[1.5]">
               {item}
             </span>
-            <span className="size-2.5 shrink-0 rounded-full bg-turf" aria-hidden />
+            <span className="size-2.5 shrink-0 rounded-full bg-neon" aria-hidden />
           </span>
         ))}
       </motion.div>

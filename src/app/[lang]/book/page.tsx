@@ -5,8 +5,8 @@ import { pageI18n, pageMetadata, type LangProps } from "@/i18n/server";
 
 export const generateMetadata = pageMetadata(
   "/book",
-  "Book a Court",
-  "Reserve a padel or football court at PadeX Club in three taps. Pick your court, date and time.",
+  "Book a Station",
+  "Reserve a PlayStation pod, room or the arena at GG Lounge. Pick your station, date and hours.",
 );
 
 export default async function BookPage({ params }: LangProps) {
@@ -16,10 +16,10 @@ export default async function BookPage({ params }: LangProps) {
     <div className="pt-28 pb-24 lg:pt-36 lg:pb-32">
       <Section>
         <div className="mb-12 max-w-2xl">
-          <p className="eyebrow text-turf">{t("Reservations")}</p>
-          <h1 className="font-display mt-3 display-md">{t("Book your game.")}</h1>
+          <p className="eyebrow text-neon">{t("Reservations")}</p>
+          <h1 className="font-display mt-3 display-md">{t("Book your session.")}</h1>
           <p className="mt-4 text-ink-soft">
-            {t("Four quick steps and you're on court. Slots update in real time — grab yours before someone else does.")}
+            {t("Pick a station, choose how many hours you want, and you're in. Slots update in real time — grab yours before someone else does.")}
           </p>
         </div>
 

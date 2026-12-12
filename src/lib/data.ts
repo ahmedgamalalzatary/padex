@@ -1,138 +1,148 @@
 /* ----------------------------------------------------------------
-   PadeX Club — static content data
+   GG Lounge — static content data
    (No backend; this is the single source of truth for the demo.)
 ------------------------------------------------------------------ */
 
 export const CLUB = {
-  name: "PadeX Club",
-  tagline: "Newest Sports Community",
+  name: "GG Lounge",
+  tagline: "PlayStation Lounge",
   location: "El Sheikh Zayed, Giza",
-  phone: "+20 111 155 5230",
-  phoneHref: "tel:+201111555230",
-  whatsapp: "https://wa.me/201111555230",
-  email: "play@padexclub.com",
-  instagram: "https://www.instagram.com/padexclubofficial/",
-  facebook: "https://www.facebook.com/padexclub/",
-  hoursLabel: "Daily · 8:00 AM – 2:00 AM",
+  phone: "+20 100 000 0000",
+  phoneHref: "tel:+201000000000",
+  whatsapp: "https://wa.me/201000000000",
+  email: "play@gglounge.example",
+  instagram: "https://www.instagram.com/",
+  facebook: "https://www.facebook.com/",
+  hoursLabel: "Daily · 10:00 AM – 2:00 AM",
   addressLines: ["Beverly Hills", "El Sheikh Zayed City", "Giza, Egypt"],
 };
 
-export type Sport = "padel" | "football";
+/* Opening hours, as hours after midnight of the booking day (26 = 2 AM next day). */
+export const OPEN_HOUR = 10;
+export const CLOSE_HOUR = 26;
+/* Prime time: 6 PM – midnight. */
+export const PEAK_START = 18;
+export const PEAK_END = 24;
 
-export type Court = {
+export type StationKind = "pod" | "room" | "arena";
+
+export type Station = {
   id: string;
   name: string;
-  sport: Sport;
+  kind: StationKind;
   tagline: string;
   description: string;
-  surface: string;
+  screen: string;
   capacity: string;
-  slotMinutes: number;
+  playerOptions: number[];
+  rate: { offPeak: number; peak: number }; // EGP per hour
   features: string[];
   image: string;
-  accent: "navy" | "turf";
 };
 
 /* Stock photography via Unsplash (royalty-free) */
 const img = (id: string, w = 1600) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
-export const COURTS: Court[] = [
+export const HERO_IMAGE = img("photo-1593305841991-05c297ba4575", 2400);
+
+export const STATIONS: Station[] = [
   {
-    id: "padel-a",
-    name: "Padel Court A",
-    sport: "padel",
-    tagline: "The Centre Court",
+    id: "solo-pod",
+    name: "Solo Pod",
+    kind: "pod",
+    tagline: "Headset on, world off",
     description:
-      "Our flagship panoramic glass court — full-perimeter crystal walls and stadium-grade LED lighting for night play that feels like a final.",
-    surface: "WPT-grade monofilament turf",
-    capacity: "2 – 4 players",
-    slotMinutes: 90,
-    features: ["Panoramic glass", "Stadium LED", "Spectator deck", "Live scoring"],
-    image: img("photo-1554068865-24cecd4e34b8"),
-    accent: "turf",
+      "A soundproofed booth with a PS5 Pro, a 27\" 144Hz screen and a racing-grade chair. Built for ranked grinds, story runs and one-on-one rivalries.",
+    screen: '27" 144Hz QHD',
+    capacity: "1 – 2 players",
+    playerOptions: [1, 2],
+    rate: { offPeak: 60, peak: 90 },
+    features: ["PS5 Pro", "Noise-cancelling headset", "Gaming chair", "Charging dock"],
+    image: img("photo-1534423861386-85a16f5d13fd"),
   },
   {
-    id: "padel-b",
-    name: "Padel Court B",
-    sport: "padel",
-    tagline: "The Players' Court",
+    id: "couch-room",
+    name: "Couch Room",
+    kind: "room",
+    tagline: "Your living room, upgraded",
     description:
-      "A fast, true-bounce court built for the regulars. Climate-aware shading and cushioned turf that's kind on the knees through a long rally.",
-    surface: "Cushioned dual-fibre turf",
+      "A private room with a 65\" 4K TV, a deep sofa and four controllers ready to go. The one for FIFA nights, co-op campaigns and friends who talk too much.",
+    screen: '65" 4K HDR TV',
     capacity: "2 – 4 players",
-    slotMinutes: 90,
-    features: ["Cushioned turf", "Shaded ends", "Pro net system", "Ball machine ready"],
-    image: img("photo-1626224583764-f87db24ac4ea"),
-    accent: "navy",
+    playerOptions: [2, 3, 4],
+    rate: { offPeak: 120, peak: 180 },
+    features: ["PS5", "4 controllers", "Soundbar", "Private door"],
+    image: img("photo-1486572788966-cfd3df1f5b42"),
   },
   {
-    id: "football",
-    name: "The Football Field",
-    sport: "football",
-    tagline: "Five-a-side, floodlit",
+    id: "arena",
+    name: "The Arena",
+    kind: "arena",
+    tagline: "Lights down, volume up",
     description:
-      "A floodlit five-a-side pitch with pro hybrid turf and rebound boards. Built for fast, end-to-end matches under the Zayed night sky.",
-    surface: "Hybrid 40mm pro turf",
-    capacity: "Up to 10 players",
-    slotMinutes: 60,
-    features: ["Floodlights", "Rebound boards", "Goal cams", "Bench & shade"],
-    image: img("photo-1551958219-acbc608c6377"),
-    accent: "turf",
+      "Our event hall: a 120\" projector screen, surround sound, neon lighting and two linked PS5s. Birthdays, team nights and full-on tournaments.",
+    screen: '120" laser projector',
+    capacity: "Up to 8 players",
+    playerOptions: [4, 6, 8],
+    rate: { offPeak: 300, peak: 420 },
+    features: ["2 linked PS5s", "7.1 surround", "Neon stage", "Snack service"],
+    image: img("photo-1511512578047-dfb367046420"),
   },
 ];
 
 export const FEATURES = [
   {
-    title: "Glass-walled padel",
-    body: "Two competition courts with full crystal perimeters and broadcast-grade lighting.",
-    metric: "2",
-    unit: "courts",
+    title: "Latest consoles",
+    body: "PS5 and PS5 Pro on every screen, with fresh controllers and every top release installed.",
+    metric: "24",
+    unit: "consoles",
   },
   {
-    title: "Floodlit football",
-    body: "A pro five-a-side pitch that plays as well at 1 AM as it does at sunset.",
-    metric: "1",
-    unit: "field",
+    title: "Book by the hour",
+    body: "Pick a start time and how many hours you want. One hour or a full night, your call.",
+    metric: "1–5",
+    unit: "hours",
   },
   {
     title: "Open till late",
-    body: "Doors stay open until 2 AM, every single night of the week.",
-    metric: "18",
+    body: "Doors open at 10 AM and stay open until 2 AM, every night of the week.",
+    metric: "16",
     unit: "hrs/day",
   },
   {
-    title: "Community first",
-    body: "Leagues, ladders and socials that turn first-timers into regulars.",
-    metric: "1.2k",
-    unit: "members",
+    title: "Weekly tournaments",
+    body: "FIFA, Tekken and Fortnite nights with real prizes and a live leaderboard.",
+    metric: "900",
+    unit: "players",
   },
 ];
 
+/* Events and tournaments */
 export const PROGRAMS = [
   {
-    id: "private",
-    name: "Private Coaching",
-    level: "All levels",
-    body: "One-to-one sessions with certified padel pros. Video analysis, structured drills, and a plan that follows your progress.",
-    price: "550 EGP / session",
-    image: img("photo-1599058917212-d750089bc07e", 1000),
+    id: "fifa",
+    name: "EA FC Cup",
+    level: "1v1 · All levels",
+    body: "Our biggest night. A 32-player knockout bracket on the Arena screen, with commentary, a trophy and a cash prize for the champion.",
+    price: "150 EGP entry",
+    image: img("photo-1542751371-adc38448a05e", 1000),
   },
   {
-    id: "group",
-    name: "Group Clinics",
-    level: "Beginner → Intermediate",
-    body: "Small-group clinics capped at four players. Learn the walls, the bandeja and the rhythm of the game in good company.",
-    price: "250 EGP / session",
-    image: img("photo-1612872087720-bb876e2e67d1", 1000),
+    id: "fight",
+    name: "Fight Night",
+    level: "Tekken 8 · Street Fighter 6",
+    body: "Bring your main. Double-elimination brackets for fighting games, best of three, finals best of five. Arcade sticks welcome.",
+    price: "120 EGP entry",
+    image: img("photo-1592155931584-901ac15763e3", 1000),
   },
   {
-    id: "academy",
-    name: "Juniors Academy",
-    level: "Ages 7 – 15",
-    body: "A term-based pathway for young players — fundamentals, footwork and friendly match play, with end-of-season tournaments.",
-    price: "1,800 EGP / month",
-    image: img("photo-1686067388146-6fe2371f8eaa", 1000),
+    id: "parties",
+    name: "Birthday Parties",
+    level: "Ages 8 and up",
+    body: "Book the Arena for three hours with pizza, drinks and a mini tournament for the guests. We set it up, you just show up.",
+    price: "2,500 EGP / party",
+    image: img("photo-1580327344181-c1163234e5a0", 1000),
   },
 ];
 
@@ -146,47 +156,48 @@ export type Standing = {
 };
 
 export const LEAGUE_STANDINGS: Standing[] = [
-  { rank: 1, team: "Zayed Smashers", played: 12, won: 11, points: 33, trend: "same" },
-  { rank: 2, team: "Glass Cannons", played: 12, won: 10, points: 30, trend: "up" },
-  { rank: 3, team: "Bandeja Bros", played: 12, won: 8, points: 24, trend: "up" },
-  { rank: 4, team: "Net Ninjas", played: 12, won: 7, points: 21, trend: "down" },
-  { rank: 5, team: "The Lobbyists", played: 12, won: 5, points: 15, trend: "same" },
-  { rank: 6, team: "Padel Pharaohs", played: 12, won: 3, points: 9, trend: "down" },
+  { rank: 1, team: "Zayed Strikers", played: 12, won: 11, points: 33, trend: "same" },
+  { rank: 2, team: "Pixel Pharaohs", played: 12, won: 10, points: 30, trend: "up" },
+  { rank: 3, team: "Combo Breakers", played: 12, won: 8, points: 24, trend: "up" },
+  { rank: 4, team: "Last Minute FC", played: 12, won: 7, points: 21, trend: "down" },
+  { rank: 5, team: "Rage Quitters", played: 12, won: 5, points: 15, trend: "same" },
+  { rank: 6, team: "Lag Squad", played: 12, won: 3, points: 9, trend: "down" },
 ];
 
 export const TOURNAMENTS = [
   {
-    name: "PadeX Night League",
+    name: "GG Weekly League",
     cadence: "Every Tuesday & Thursday",
-    detail: "Mixed-level ladder under the lights. Climb the board, win the season.",
+    detail: "EA FC 2v2 league. Play your fixtures, climb the table, win the season.",
     badge: "Weekly",
   },
   {
-    name: "Zayed Open",
-    cadence: "Last weekend, monthly",
-    detail: "Our flagship knockout. 16 pairs, one bracket, a trophy that stays at the club.",
+    name: "Zayed Showdown",
+    cadence: "Last Friday, monthly",
+    detail: "Our flagship knockout. 32 players, one bracket, a trophy that stays on the shelf.",
     badge: "Monthly",
   },
   {
-    name: "Sunrise Football 5s",
-    cadence: "Fridays, 7 AM",
-    detail: "Five-a-side round robin before the heat. Coffee on the house for finalists.",
+    name: "Fortnite Squads",
+    cadence: "Saturdays, 8 PM",
+    detail: "Squad up in the Couch Rooms. Most eliminations over three matches takes it.",
     badge: "Weekly",
   },
 ];
 
 export type PriceRow = {
-  court: string;
-  duration: string;
+  station: string;
+  screen: string;
   offPeak: number;
   peak: number;
 };
 
-export const PRICING: PriceRow[] = [
-  { court: "Padel Court A", duration: "90 min", offPeak: 400, peak: 650 },
-  { court: "Padel Court B", duration: "90 min", offPeak: 350, peak: 550 },
-  { court: "Football Field", duration: "60 min", offPeak: 450, peak: 700 },
-];
+export const PRICING: PriceRow[] = STATIONS.map((s) => ({
+  station: s.name,
+  screen: s.screen,
+  offPeak: s.rate.offPeak,
+  peak: s.rate.peak,
+}));
 
 export type Membership = {
   id: string;
@@ -201,71 +212,71 @@ export type Membership = {
 export const MEMBERSHIPS: Membership[] = [
   {
     id: "casual",
-    name: "Day Pass",
-    price: "Pay as you play",
-    cadence: "no commitment",
-    tagline: "For the occasional rally.",
+    name: "Pay per Hour",
+    price: "From 60 EGP",
+    cadence: "per hour",
+    tagline: "For the occasional session.",
     perks: [
-      "Book any court online",
-      "Standard peak & off-peak rates",
-      "Free equipment loan",
-      "Access to open socials",
+      "Book any station online",
+      "Standard prime-time & day rates",
+      "All games included",
+      "Join open tournaments",
     ],
   },
   {
-    id: "club",
-    name: "Club Member",
-    price: "1,500 EGP",
+    id: "player",
+    name: "Player Pass",
+    price: "900 EGP",
     cadence: "per month",
     tagline: "For the weekly regular.",
     featured: true,
     perks: [
-      "15% off every booking",
-      "Priority slots up to 14 days ahead",
-      "Free entry to the Night League",
-      "One group clinic each month",
-      "Lounge & café discounts",
+      "15 Solo Pod hours each month",
+      "15% off every extra booking",
+      "Book up to 14 days ahead",
+      "Free entry to the Weekly League",
+      "Snack bar discounts",
     ],
   },
   {
-    id: "elite",
-    name: "Elite",
-    price: "3,200 EGP",
+    id: "pro",
+    name: "Pro Pass",
+    price: "2,000 EGP",
     cadence: "per month",
     tagline: "For the ones who live here.",
     perks: [
-      "25% off every booking",
+      "30 hours in any station",
+      "25% off every extra booking",
       "Guaranteed prime-time slots",
-      "Two private coaching sessions",
-      "Guest passes every month",
-      "Dedicated locker & concierge",
+      "Free entry to every tournament",
+      "Your own saved profile & controller",
     ],
   },
 ];
 
 export const LOUNGE = {
-  title: "The Lounge",
-  body: "Between games, the clubhouse keeps going. Specialty coffee, fresh juices and a shaded terrace that looks straight onto Centre Court — the kind of place you stay an hour longer than you planned.",
+  title: "The Snack Bar",
+  body: "Between matches, the lounge keeps going. Cold drinks, hot snacks and a chill area with a big screen showing the live tournament bracket — the kind of place you stay an hour longer than you planned.",
   items: [
-    { name: "Specialty café", note: "Single-origin espresso & cold brew" },
-    { name: "Fresh kitchen", note: "Post-match bowls, wraps & smoothies" },
-    { name: "Pro shop", note: "Rackets, grips & PadeX kit" },
-    { name: "Shaded terrace", note: "Courtside seating for spectators" },
+    { name: "Cold drinks", note: "Energy drinks, sodas & iced coffee" },
+    { name: "Hot snacks", note: "Pizza, fries & loaded nachos" },
+    { name: "Delivered to you", note: "Order from your station, we bring it" },
+    { name: "Chill zone", note: "Sofas and the live bracket on the big screen" },
   ],
-  image: img("photo-1521017432531-fbd92d768814"),
+  image: img("photo-1554118811-1e0d58224f24"),
 };
 
 export const STATS = [
-  { value: "2", label: "Padel courts" },
-  { value: "1", label: "Football field" },
-  { value: "18h", label: "Open daily" },
-  { value: "2015", label: "Padel since" },
+  { value: "24", label: "PS5 consoles" },
+  { value: "3", label: "Station types" },
+  { value: "16h", label: "Open daily" },
+  { value: "60 EGP", label: "Per hour, from" },
 ];
 
 export const NAV_LINKS = [
-  { href: "/courts", label: "Courts" },
-  { href: "/academy", label: "Academy & Leagues" },
-  { href: "/membership", label: "Membership" },
+  { href: "/stations", label: "Stations" },
+  { href: "/tournaments", label: "Tournaments" },
+  { href: "/membership", label: "Passes" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

@@ -2,7 +2,6 @@
 
 import { Link, useI18n } from "@/i18n/client";
 import { localePath, stripLocale } from "@/i18n/config";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -44,20 +43,15 @@ export function Navbar() {
       >
         <nav className="mx-auto flex max-w-[88rem] items-center justify-between px-6 py-3.5 sm:px-10 lg:px-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3" aria-label={t("PadeX Club home")}>
+          <Link href="/" className="flex items-center gap-3" aria-label={t("GG Lounge home")}>
             <span
               className={`relative grid size-10 place-items-center overflow-hidden rounded-xl transition-colors ${
-                solid ? "bg-navy" : "bg-navy/90 ring-1 ring-white/15"
+                solid ? "bg-night" : "bg-night/90 ring-1 ring-white/15"
               }`}
             >
-              <Image
-                src="/logo.jpeg"
-                alt="PadeX Club"
-                width={40}
-                height={40}
-                className="size-full object-cover"
-                priority
-              />
+              <span dir="ltr" className="font-display bg-gradient-to-br from-neon-bright to-white bg-clip-text text-lg font-bold italic text-transparent">
+                GG
+              </span>
             </span>
             <span className="flex flex-col leading-none">
               <span
@@ -65,14 +59,14 @@ export function Navbar() {
                   solid ? "text-ink" : "text-white"
                 }`}
               >
-                PadeX
+                GG
               </span>
               <span
                 className={`text-[0.6rem] font-medium uppercase tracking-[0.3em] transition-colors ${
                   solid ? "text-ink-soft" : "text-white/70"
                 }`}
               >
-                Club
+                Lounge
               </span>
             </span>
           </Link>
@@ -111,11 +105,11 @@ export function Navbar() {
               href="/book"
               className={`group hidden items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 sm:inline-flex ${
                 solid
-                  ? "bg-navy text-canvas hover:bg-turf"
-                  : "bg-white text-navy hover:bg-turf hover:text-white"
+                  ? "bg-night text-canvas hover:bg-neon"
+                  : "bg-white text-night hover:bg-neon hover:text-white"
               }`}
             >
-              {t("Book a court")}
+              {t("Book a station")}
               <ArrowIcon />
             </Link>
 
@@ -154,9 +148,9 @@ export function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-navy-deep lg:hidden"
+            className="fixed inset-0 z-40 bg-night-deep lg:hidden"
           >
-            <div className="court-grid absolute inset-0 opacity-10" />
+            <div className="pixel-grid absolute inset-0 opacity-10" />
             <div className="relative flex h-full flex-col justify-center px-8">
               {NAV_LINKS.map((link, i) => (
                 <motion.div
@@ -181,9 +175,9 @@ export function Navbar() {
               >
                 <Link
                   href="/book"
-                  className="inline-flex items-center gap-2 rounded-full bg-turf px-7 py-4 text-base font-medium text-white"
+                  className="inline-flex items-center gap-2 rounded-full bg-neon px-7 py-4 text-base font-medium text-white"
                 >
-                  {t("Book a court")} <ArrowIcon />
+                  {t("Book a station")} <ArrowIcon />
                 </Link>
               </motion.div>
             </div>

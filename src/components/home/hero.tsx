@@ -5,6 +5,7 @@ import { Link, useI18n } from "@/i18n/client";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { WordReveal } from "@/components/motion-primitives";
+import { HERO_IMAGE } from "@/lib/data";
 import { ArrowIcon } from "@/components/ui";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -21,24 +22,24 @@ export function Hero() {
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   return (
-    <section ref={ref} className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-navy-deep">
+    <section ref={ref} className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-night-deep">
       {/* Background image */}
       <motion.div style={{ y: imageY }} className="absolute inset-0 scale-110">
         <Image
-          src="https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=2400&q=80"
-          alt={t("Padel court at night")}
+          src={HERO_IMAGE}
+          alt={t("PlayStation room lit in neon")}
           fill
           priority
           quality={90}
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/55 to-navy-deep/70" />
-        <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-navy-deep/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-night-deep via-night-deep/55 to-night-deep/70" />
+        <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-night-deep/80 to-transparent" />
       </motion.div>
 
-      {/* court grid texture */}
-      <div className="court-grid absolute inset-0 opacity-[0.08]" aria-hidden />
+      {/* pixel grid texture */}
+      <div className="pixel-grid absolute inset-0 opacity-[0.08]" aria-hidden />
 
       {/* Content */}
       <motion.div
@@ -51,15 +52,15 @@ export function Hero() {
           transition={{ duration: 0.8, ease: EASE }}
           className="flex items-center gap-3 text-white/80"
         >
-          <span className="size-1.5 rounded-full bg-turf-bright" />
-          <span className="eyebrow">{t("Newest Sports Community · El Sheikh Zayed")}</span>
+          <span className="size-1.5 rounded-full bg-neon-bright" />
+          <span className="eyebrow">{t("PlayStation Lounge · El Sheikh Zayed")}</span>
         </motion.div>
 
         <h1 className="font-display mt-6 max-w-5xl text-white display-xl font-light">
-          <WordReveal text={t("Where Zayed")} delay={0.15} />
+          <WordReveal text={t("Book the screen.")} delay={0.15} />
           <br />
-          <span className="italic text-turf-bright">
-            <WordReveal text={t("comes to play.")} delay={0.4} />
+          <span className="italic text-neon-bright">
+            <WordReveal text={t("Own the night.")} delay={0.4} />
           </span>
         </h1>
 
@@ -70,22 +71,22 @@ export function Hero() {
           className="mt-8 flex flex-col gap-8"
         >
           <p className="max-w-md text-lg leading-relaxed text-white/75">
-            {t("Two glass-walled padel courts and a floodlit football field — open until 2 AM, every night. Book in three taps.")}
+            {t("PS5 pods, private couch rooms and a neon event arena. Pick your station, choose your hours, get your ticket — open until 2 AM.")}
           </p>
 
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/book"
-              className="group inline-flex items-center gap-2 rounded-full bg-turf px-8 py-4 text-base font-medium text-white transition-all duration-300 hover:bg-turf-bright hover:-translate-y-0.5"
+              className="group inline-flex items-center gap-2 rounded-full bg-neon px-8 py-4 text-base font-medium text-white transition-all duration-300 hover:bg-neon-bright hover:-translate-y-0.5"
             >
-              {t("Book a court")}
+              {t("Book a station")}
               <ArrowIcon />
             </Link>
             <Link
-              href="/courts"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-4 text-base font-medium text-white backdrop-blur-sm transition-all duration-300 hover:border-white hover:bg-white hover:text-navy"
+              href="/stations"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-4 text-base font-medium text-white backdrop-blur-sm transition-all duration-300 hover:border-white hover:bg-white hover:text-night"
             >
-              {t("Explore the courts")}
+              {t("Explore the stations")}
             </Link>
           </div>
         </motion.div>

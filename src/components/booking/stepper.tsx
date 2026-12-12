@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useI18n } from "@/i18n/client";
 
-export const STEPS = ["Court", "Date", "Time", "Details", "Payment"] as const;
+export const STEPS = ["Station", "Date", "Time", "Details", "Payment"] as const;
 
 export function Stepper({ current }: { current: number }) {
   const { t } = useI18n();
@@ -18,9 +18,9 @@ export function Stepper({ current }: { current: number }) {
               <span
                 className={`grid size-7 place-items-center rounded-full text-xs font-medium transition-colors ${
                   done
-                    ? "bg-turf text-white"
+                    ? "bg-neon text-white"
                     : active
-                      ? "bg-navy text-canvas"
+                      ? "bg-night text-canvas"
                       : "bg-canvas-2 text-ink-soft"
                 }`}
               >
@@ -49,7 +49,7 @@ export function Stepper({ current }: { current: number }) {
             {i < STEPS.length - 1 && (
               <div className="relative h-px flex-1 bg-line">
                 <motion.div
-                  className="absolute inset-y-0 start-0 bg-turf"
+                  className="absolute inset-y-0 start-0 bg-neon"
                   initial={false}
                   animate={{ width: done ? "100%" : "0%" }}
                   transition={{ duration: 0.4 }}

@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/", destination: "/en" },
         {
-          source: "/:page(about|academy|book|contact|courts|membership)",
+          source: "/:page(about|book|contact|membership|stations|tournaments)",
           destination: "/en/:page",
         },
       ],

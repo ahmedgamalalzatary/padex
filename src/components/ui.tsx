@@ -14,7 +14,7 @@ export function Eyebrow({
   return (
     <span className={`eyebrow inline-flex items-center gap-2.5 ${className}`}>
       {dot && (
-        <span className="inline-block size-1.5 rounded-full bg-turf" aria-hidden />
+        <span className="inline-block size-1.5 rounded-full bg-neon" aria-hidden />
       )}
       {children}
     </span>
@@ -25,7 +25,7 @@ export function Eyebrow({
 type ButtonProps = {
   children: ReactNode;
   href?: string;
-  variant?: "solid" | "outline" | "ghost" | "turf";
+  variant?: "solid" | "outline" | "ghost" | "neon";
   className?: string;
   type?: "button" | "submit";
   onClick?: () => void;
@@ -36,10 +36,10 @@ const base =
   "group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium tracking-wide transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40";
 
 const variants = {
-  solid: "bg-navy text-canvas hover:bg-navy-deep hover:-translate-y-0.5 shadow-[0_10px_30px_-12px_rgba(10,31,68,0.6)]",
-  turf: "bg-turf text-white hover:bg-turf-bright hover:-translate-y-0.5 shadow-[0_10px_30px_-12px_rgba(44,138,61,0.7)]",
+  solid: "bg-night text-canvas hover:bg-night-deep hover:-translate-y-0.5 shadow-[0_10px_30px_-12px_rgba(10,31,68,0.6)]",
+  neon: "bg-neon text-white hover:bg-neon-bright hover:-translate-y-0.5 shadow-[0_10px_30px_-12px_rgba(44,138,61,0.7)]",
   outline: "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-canvas",
-  ghost: "text-ink hover:text-turf",
+  ghost: "text-ink hover:text-neon",
 };
 
 export function Button({
@@ -111,12 +111,12 @@ export function Pill({
   tone = "default",
 }: {
   children: ReactNode;
-  tone?: "default" | "turf" | "navy";
+  tone?: "default" | "neon" | "night";
 }) {
   const tones = {
     default: "border-ink/15 text-ink-soft",
-    turf: "border-turf/30 text-turf bg-turf/5",
-    navy: "border-navy/20 text-navy bg-navy/5",
+    neon: "border-neon/30 text-neon bg-neon/5",
+    night: "border-night/20 text-night bg-night/5",
   };
   return (
     <span
